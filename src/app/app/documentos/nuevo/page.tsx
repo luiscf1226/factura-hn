@@ -37,7 +37,8 @@ function NuevoDocumento() {
     original?.emisorId ?? (emisorActivo !== "todos" ? emisorActivo : emisores[0]?.id ?? ""),
   );
   const [tipo, setTipo] = useState(params.get("tipo") ?? "01");
-  const tipoRegla = reglas.tiposDocumento.find((t) => t.codigo === tipo) ?? reglas.tiposDocumento[0];
+  const emitibles = reglas.tiposDocumento.filter((t) => t.emitible);
+  const tipoRegla = emitibles.find((t) => t.codigo === tipo) ?? emitibles[0];
   const talonariosDisp = talonarios.filter((t) => t.emisorId === emisorId && t.tipoDocumento === tipoRegla.codigo);
   const [talonarioElegido, setTalonarioId] = useState("");
   const talonarioId = talonariosDisp.some((t) => t.id === talonarioElegido) ? talonarioElegido : talonariosDisp[0]?.id ?? "";
@@ -188,7 +189,7 @@ function NuevoDocumento() {
           <label className="campo">
             Tipo de documento
             <select value={tipoRegla.codigo} onChange={(e) => setTipo(e.target.value)} name="tipo">
-              {reglas.tiposDocumento.map((t) => (
+              {emitibles.map((t) => (
                 <option key={t.codigo} value={t.codigo}>
                   {t.codigo} · {t.nombre}
                 </option>
@@ -210,7 +211,7 @@ function NuevoDocumento() {
         {tipoRegla.nota && <p className="aviso aviso-ambar mt chico">{tipoRegla.nota}</p>}
         {talonariosDisp.length === 0 && (
           <p className="aviso aviso-ambar mt">
-            Este negocio no tiene un talonario de {tipoRegla.nombre.toLowerCase()}.
+            Este negocio no tiene un talonario de {tipoRegla.nombre.toLowerCase()}. <Link href="/app/talonarios">Registrar talonario</Link>
           </p>
         )}
         {estadoTal && estadoTal.nivel !== "ok" && (
@@ -423,7 +424,9 @@ function NuevoDocumento() {
       {exoneradas && (
         <section className="tarjeta mb" data-testid="exoneracion">
           <h2 style={{ fontSize: 17 }}>Datos de exoneración</h2>
-          <p className="suave chico">Hay líneas exoneradas: el cliente debe tener RTN y se imprimen estos datos.</p>
+          <p className="suave chico">
+            Hay líneas exoneradas: el cliente debe tener RTN y debe indicar al menos {reglas.exoneracion.minimoCampos} de estos datos, según corresponda.
+          </p>
           <div className="grid grid-3">
             {reglas.exoneracion.campos.map((c) => (
               <label key={c.clave} className="campo">

@@ -4,8 +4,8 @@ import { aCentavos, dividirRedondeando, formatoLempiras } from "@/fiscal/dinero"
 import { totalEnLetras } from "@/fiscal/letras";
 import { advertenciaCai, esNumeroValido, formatearNumero, parsearNumero, validarCai, validarRtn } from "@/fiscal/numeracion";
 import { HN_2026_V1 } from "@/fiscal/reglas/hn-2026-v1";
-import { RegistroReglas, reglasVigentes } from "@/fiscal/reglas";
-import { ErrorTalonario, estadoTalonario, siguienteNumero } from "@/fiscal/talonario";
+import { RegistroReglas, registroReglas, reglasVigentes } from "@/fiscal/reglas";
+import { ErrorTalonario, estadoTalonario, siguienteNumero, validarTalonario } from "@/fiscal/talonario";
 import { ErrorEmision, prepararEmision, type BorradorDocumento } from "@/fiscal/emision";
 import type { ReglasFiscales } from "@/fiscal/tipos";
 import type { Emisor, Talonario } from "@/dominio/tipos";
@@ -36,7 +36,7 @@ describe("cálculo de ISV", () => {
       ],
       R,
     );
-    expect(t.bases).toEqual({ ISV15: 20000, ISV18: 30000, EXENTO: 10000, EXONERADO: 100000 });
+    expect(t.bases).toEqual({ ISV15: 20000, ISV18: 30000, EXENTO: 10000, EXONERADO: 100000, CERO: 0 });
     expect(t.impuestos).toEqual({ ISV15: 3000, ISV18: 5400 });
     expect(t.totalImpuestos).toBe(8400);
     expect(t.total).toBe(160000 + 8400);
@@ -310,8 +310,9 @@ describe("emisión", () => {
 describe("versiones de reglas", () => {
   const V2: ReglasFiscales = {
     ...HN_2026_V1,
-    version: "hn-2027-e1",
-    nombre: "Ejemplo: facturación electrónica",
+    version: "hn-2027-x",
+    activa: true,
+    nombre: "Ejemplo: versión con otra tasa",
     vigenteDesde: "2027-07-01",
     modalidad: "electronica",
     impuestos: HN_2026_V1.impuestos.map((i) => (i.codigo === "ISV15" ? { ...i, tasaBp: 1600, etiquetaImpuesto: "ISV 16 %" } : i)),
@@ -320,13 +321,13 @@ describe("versiones de reglas", () => {
 
   it("elige la versión vigente por fecha", () => {
     expect(reg.vigente("2026-12-12").version).toBe("hn-2026-v1");
-    expect(reg.vigente("2027-07-01").version).toBe("hn-2027-e1");
+    expect(reg.vigente("2027-07-01").version).toBe("hn-2027-x");
     expect(reglasVigentes("2026-12-12").version).toBe("hn-2026-v1");
   });
   it("el mismo cálculo usa la tasa de la versión que se le pase", () => {
     const linea = [{ descripcion: "x", cantidad: 1, precio: 100, impuesto: "ISV15" }];
     expect(calcularTotales(linea, reg.porVersion("hn-2026-v1")).impuestos.ISV15).toBe(1500);
-    expect(calcularTotales(linea, reg.porVersion("hn-2027-e1")).impuestos.ISV15).toBe(1600);
+    expect(calcularTotales(linea, reg.porVersion("hn-2027-x")).impuestos.ISV15).toBe(1600);
   });
   it("el documento guarda la versión con que se emitió", () => {
     const r = prepararEmision(borrador, {
@@ -336,12 +337,69 @@ describe("versiones de reglas", () => {
       fechaEmision: "2027-08-01T10:00:00",
       id: "d9",
     });
-    expect(r.documento.reglasVersion).toBe("hn-2027-e1");
+    expect(r.documento.reglasVersion).toBe("hn-2027-x");
     expect(r.documento.totales.impuestos.ISV15).toBe(16000);
   });
   it("rechaza versiones duplicadas y fechas sin reglas", () => {
     expect(() => new RegistroReglas([HN_2026_V1, HN_2026_V1])).toThrow();
     expect(() => reg.vigente("2010-01-01")).toThrow();
     expect(() => reg.porVersion("no-existe")).toThrow();
+  });
+});
+
+describe("parámetros oficiales dic-2026", () => {
+  const ctx = { emisor, talonario: talonarioBase, reglas: R, fechaEmision: "2026-06-01T10:00:00", id: "p1" };
+  const exo: BorradorDocumento = {
+    ...borrador,
+    consumidorFinal: false,
+    cliente: { nombre: "ONG", rtn: "08019099999999" },
+    lineas: [{ descripcion: "Salón", cantidad: 1, precio: 5000, impuesto: "EXONERADO" }],
+  };
+
+  it("exoneración: basta uno de OCE, constancia o registro SAG", () => {
+    expect(() => prepararEmision(exo, ctx)).toThrow(/Orden de Compra Exenta/);
+    expect(prepararEmision({ ...exo, exoneracion: { registroSag: "SAG-1" } }, ctx).documento.exoneracion?.registroSag).toBe("SAG-1");
+    expect(() => prepararEmision({ ...exo, exoneracion: { ordenCompraExenta: "OCE-9" } }, ctx)).not.toThrow();
+  });
+
+  it("alícuota cero (exportación) va en su propia base sin ISV", () => {
+    const t = calcularTotales([{ descripcion: "Café exportación", cantidad: 10, precio: 100, impuesto: "CERO" }], R);
+    expect(t.bases.CERO).toBe(100000);
+    expect(t.totalImpuestos).toBe(0);
+  });
+
+  it("el catálogo trae los tipos oficiales y sólo emite 01, 04, 06 y 07", () => {
+    expect(R.tiposDocumento.map((t) => t.codigo).sort()).toEqual(["01", "04", "05", "06", "07", "08", "09", "10", "11", "12"]);
+    expect(R.tiposDocumento.filter((t) => t.emitible).map((t) => t.codigo)).toEqual(["01", "04", "06", "07"]);
+    expect(R.tiposDocumento.find((t) => t.clave === "TICKET")?.nota).toMatch(/VERIFICAR/);
+    expect(() => prepararEmision(borrador, { ...ctx, talonario: { ...talonarioBase, tipoDocumento: "08" } })).toThrow(/no emite/);
+  });
+
+  it("CAI: la autorización dura como máximo 1 año", () => {
+    const base = { ...talonarioBase, fechaAutorizacion: "2026-01-10" };
+    expect(validarTalonario({ ...base, fechaLimite: "2027-01-10" }, R)).toEqual([]);
+    expect(validarTalonario({ ...base, fechaLimite: "2027-03-01" }, R).join()).toMatch(/1 año/);
+  });
+
+  it("alerta de vencimiento por defecto 2 meses antes (art. 59)", () => {
+    expect(R.alertasPorDefecto.diasAntes).toBe(60);
+    const t = { ...talonarioBase, alertaDias: R.alertasPorDefecto.diasAntes };
+    expect(estadoTalonario(t, "2026-11-05").nivel).toBe("aviso");
+    expect(estadoTalonario(t, "2026-10-01").nivel).toBe("ok");
+  });
+
+  it("la versión electrónica 739-2026 está preparada pero nunca se elige como vigente", () => {
+    expect(registroReglas.porVersion("hn-2027-e1").activa).toBe(false);
+    expect(registroReglas.porVersion("hn-2027-e1").electronica?.campos.map((c) => c.clave)).toEqual([
+      "caee",
+      "firma",
+      "urlValidacion",
+      "estadoTransmision",
+    ]);
+    expect(reglasVigentes("2027-06-01").version).toBe("hn-2026-v1");
+  });
+
+  it("conserva documentos 5 años", () => {
+    expect(R.conservacionAnios).toBe(5);
   });
 });

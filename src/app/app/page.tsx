@@ -32,6 +32,9 @@ export default function Panel() {
         <p className="suave">Todavía no hay negocios registrados en este navegador. Cargue la demo con un hotel y un restaurante, o registre su negocio.</p>
         <div className="fila" style={{ justifyContent: "center" }}>
           <BotonProbarDemo />
+          <Link href="/app/emisores" className="btn btn-secundario">
+            Registrar mi negocio
+          </Link>
         </div>
       </div>
     );
@@ -106,6 +109,9 @@ export default function Panel() {
               })}
             </ul>
           )}
+          <Link href="/app/talonarios" className="chico">
+            Ver talonarios →
+          </Link>
         </section>
 
         <section className="tarjeta">
@@ -118,7 +124,9 @@ export default function Panel() {
                   return (
                     <tr key={d.id}>
                       <td>
-                        <Link href={`/app/documentos/ver?id=${d.id}`}>{d.numero}</Link>
+                        <Link href={`/app/documentos/ver?id=${d.id}`} style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                          {d.numero}
+                        </Link>
                         <div className="suave chico">
                           {tipo?.nombre} · {fechaCorta(d.fechaEmision)}
                         </div>

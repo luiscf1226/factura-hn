@@ -92,9 +92,10 @@ export function datosDemo(ahora: string) {
     rangoFinal: final,
     siguiente,
     fechaLimite,
+    fechaAutorizacion: sumarDias(fechaLimite, -365),
     alertaPorcentaje: 10,
     alertaNumeros: 0,
-    alertaDias: 30,
+    alertaDias: 60,
     creadoEn: ahora,
   });
 

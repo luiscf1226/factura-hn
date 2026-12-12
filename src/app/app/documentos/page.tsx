@@ -25,7 +25,7 @@ export default function Documentos() {
       <div className="fila entre mb">
         <h1 style={{ margin: 0 }}>Documentos emitidos</h1>
         <div className="fila">
-          {reglas.tiposDocumento.map((t) => (
+          {reglas.tiposDocumento.filter((t) => t.emitible).map((t) => (
             <Link key={t.codigo} href={`/app/documentos/nuevo?tipo=${t.codigo}`} className={`btn btn-chico ${t.clave === "FACTURA" ? "btn-primario" : "btn-secundario"}`}>
               + {t.nombre}
             </Link>

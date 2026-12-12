@@ -61,6 +61,8 @@ export interface Talonario {
   siguiente: number;
   /** YYYY-MM-DD inclusive. */
   fechaLimite: string;
+  /** Fecha en que el SAR autorizó el CAI (para validar la vigencia máxima de 1 año). */
+  fechaAutorizacion?: string;
   alertaPorcentaje: number;
   alertaNumeros: number;
   alertaDias: number;
@@ -123,4 +125,12 @@ export interface DocumentoFiscal {
   totales: TotalesDocumento;
   totalEnLetras: string;
   estado: "emitido" | "anulado";
+  /** Reservado para Documento Fiscal Electrónico (Acuerdo 739-2026). No se usa en hn-2026-v1. */
+  electronico?: {
+    caee?: string;
+    firma?: string;
+    urlValidacion?: string;
+    estadoTransmision?: "no-implementada" | "pendiente" | "transmitido" | "rechazado";
+    transmitidoEn?: string;
+  };
 }

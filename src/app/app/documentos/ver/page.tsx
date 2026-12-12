@@ -69,7 +69,7 @@ function Documento({ doc }: { doc: DocumentoFiscal }) {
   const t = doc.totales;
   const etiquetaImp = (codigo: string) => {
     const i = reglas.impuestos.find((x) => x.codigo === codigo);
-    return i?.tipo === "gravado" ? `G${i.tasaBp / 100}` : i?.tipo === "exento" ? "E" : "EX";
+    return i?.tipo === "gravado" ? `G${i.tasaBp / 100}` : i?.tipo === "exento" ? "E" : i?.tipo === "cero" ? "C0" : "EX";
   };
 
   return (
@@ -82,7 +82,14 @@ function Documento({ doc }: { doc: DocumentoFiscal }) {
           <div>
             <strong>RTN:</strong> {doc.emisor.rtn}
           </div>
-          <div>{doc.establecimiento.direccion || doc.emisor.direccion}</div>
+          <div>
+            <strong>Casa matriz:</strong> {doc.emisor.direccion}
+          </div>
+          {doc.establecimiento.direccion && doc.establecimiento.direccion !== doc.emisor.direccion && (
+            <div>
+              <strong>Establecimiento:</strong> {doc.establecimiento.direccion}
+            </div>
+          )}
           <div>
             Tel. {doc.emisor.telefono} · {doc.emisor.correo}
           </div>
@@ -194,7 +201,7 @@ function Documento({ doc }: { doc: DocumentoFiscal }) {
               <strong>Observaciones:</strong> {doc.observaciones}
             </div>
           )}
-          <div className={s.suave}>Trat.: G15/G18 gravado 15 %/18 %, E exento, EX exonerado.</div>
+          <div className={s.suave}>Trat.: G15/G18 gravado 15 %/18 %, E exento, EX exonerado, C0 alícuota cero.</div>
         </div>
         <table className={s.totales}>
           <tbody>
@@ -271,10 +278,16 @@ function Documento({ doc }: { doc: DocumentoFiscal }) {
           )}
         </div>
         <div className={s.leyendas}>
+          {reglas.electronica &&
+            reglas.electronica.campos.map((c) => (
+              <div key={c.clave} className={s.suave}>
+                {c.etiqueta}: {(doc.electronico as Record<string, string> | undefined)?.[c.clave] ?? "—"}
+              </div>
+            ))}
           {reglas.leyendasGenerales.map((l) => (
             <div key={l}>{l}</div>
           ))}
-          <div className={s.copias}>{reglas.leyendaCopias}</div>
+          {reglas.leyendaCopias && <div className={s.copias}>{reglas.leyendaCopias}</div>}
           {reglas.leyendasOpcionales
             .filter((l) => l.imprimirPorDefecto)
             .map((l) => (

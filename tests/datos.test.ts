@@ -32,3 +32,19 @@ describe("datos demo y repositorio", () => {
     await expect(repo.emitir({ ...r.documento, id: "n2" }, r.talonario)).rejects.toThrow();
   });
 });
+
+describe("validación de emisor", () => {
+  it("valida RTN de 14 dígitos y códigos de establecimiento", async () => {
+    const { validarEmisor } = await import("@/dominio/emisor");
+    const { HN_2026_V1 } = await import("@/fiscal/reglas/hn-2026-v1");
+    const e = datosDemo("2026-12-12T10:00:00").emisores[0];
+    expect(validarEmisor(e, HN_2026_V1)).toEqual([]);
+    expect(validarEmisor({ ...e, rtn: "123" }, HN_2026_V1).join()).toMatch(/14 dígitos/);
+    expect(validarEmisor({ ...e, establecimientos: [{ ...e.establecimientos[0], codigo: "1" }] }, HN_2026_V1).join()).toMatch(/3 dígitos/);
+  });
+  it("los talonarios demo respetan la vigencia máxima de 1 año", async () => {
+    const { validarTalonario } = await import("@/fiscal/talonario");
+    const { HN_2026_V1 } = await import("@/fiscal/reglas/hn-2026-v1");
+    for (const t of datosDemo("2026-12-12T10:00:00").talonarios) expect(validarTalonario(t, HN_2026_V1)).toEqual([]);
+  });
+});
