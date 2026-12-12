@@ -71,6 +71,9 @@ export function validarBorrador(
     for (const c of reglas.exoneracion.campos) {
       if (c.obligatorio && !b.exoneracion?.[c.clave]?.trim()) errores.push(`Falta: ${c.etiqueta}.`);
     }
+    const llenos = reglas.exoneracion.campos.filter((c) => b.exoneracion?.[c.clave]?.trim()).length;
+    if (llenos < reglas.exoneracion.minimoCampos)
+      errores.push(`Venta exonerada: indique ${reglas.exoneracion.campos.map((c) => c.etiqueta).join(", o ")}.`);
   }
   if (tipo.requiereReferencia && b.referencia?.numero) {
     if (!esNumeroValido(b.referencia.numero, reglas)) {
@@ -126,6 +129,7 @@ export function prepararEmision(
   if (talonario.emisorId !== emisor.id) throw new ErrorEmision(["El talonario no pertenece a este emisor."]);
   const tipo = tipoDocumento(reglas, talonario.tipoDocumento);
   const errores = validarBorrador(b, tipo, reglas, ctx.original);
+  if (!tipo.emitible) errores.unshift(`El prototipo no emite ${tipo.nombre.toLowerCase()}.`);
   let totales;
   try {
     totales = calcularTotales(b.lineas, reglas);
@@ -189,6 +193,9 @@ export function prepararEmision(
     totales,
     totalEnLetras: totalEnLetras(totales.total, { singular: reglas.moneda.singular, plural: reglas.moneda.plural }),
     estado: "emitido",
+    electronico: reglas.electronica
+      ? { estadoTransmision: reglas.electronica.transmisionImplementada ? "pendiente" : "no-implementada" }
+      : undefined,
   };
   return { documento, talonario: { ...talonario, siguiente: talonario.siguiente + 1 } };
 }

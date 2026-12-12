@@ -1,33 +1,136 @@
-import type { ReglasFiscales } from "../tipos";
+import type { ReglasFiscales, TipoDocumentoRegla } from "../tipos";
 
 /**
- * Reglas fiscales de Honduras para documentos fiscales pre-impresos o de
- * autoimpresor/sistema computarizado (régimen de facturación del SAR).
- * Fuentes y estado de verificación: docs/requisitos-sar.md
+ * Reglas fiscales de Honduras para documentos impresos por imprenta o por
+ * autoimpresor/sistema computarizado (Régimen de Facturación del SAR).
+ * Fuentes: docs/investigacion-sar-dic2026.md y docs/requisitos-sar.md
+ * (cada valor dudoso lleva "VERIFICAR" en su nota).
  */
+
+const CLIENTE = { ruta: "cliente.nombre", etiqueta: "Nombre o razón social del cliente" };
+const REFERENCIA = [
+  CLIENTE,
+  { ruta: "cliente.rtn", etiqueta: "RTN del adquirente (arts. 26 y 28)" },
+  { ruta: "referencia.numero", etiqueta: "Número del documento que modifica" },
+  { ruta: "referencia.cai", etiqueta: "CAI del documento que modifica" },
+  { ruta: "referencia.fecha", etiqueta: "Fecha del documento que modifica" },
+  { ruta: "referencia.motivo", etiqueta: "Motivo de la emisión" },
+];
+
+/** Catálogo del Reglamento (texto consolidado). Sólo los `emitible` se ofrecen en la UI. */
+export const TIPOS_DOCUMENTO_HN: TipoDocumentoRegla[] = [
+  {
+    codigo: "01",
+    clave: "FACTURA",
+    nombre: "Factura",
+    titulo: "FACTURA",
+    emitible: true,
+    requiereReferencia: false,
+    signoVentas: 1,
+    camposObligatorios: [CLIENTE],
+    leyendas: [],
+  },
+  {
+    codigo: "04",
+    clave: "RECIBO",
+    nombre: "Recibo por honorarios profesionales",
+    titulo: "RECIBO POR HONORARIOS PROFESIONALES",
+    emitible: true,
+    requiereReferencia: false,
+    signoVentas: 1,
+    camposObligatorios: [CLIENTE],
+    leyendas: [],
+    nota: "El Acuerdo 739-2026 dispone que el recibo por honorarios se emita en la Oficina Virtual del SAR. VERIFICAR antes de emitirlo desde un sistema propio.",
+  },
+  {
+    codigo: "06",
+    clave: "NOTA_CREDITO",
+    nombre: "Nota de crédito",
+    titulo: "NOTA DE CRÉDITO",
+    emitible: true,
+    requiereReferencia: true,
+    referenciaTipos: ["01", "04"],
+    signoVentas: -1,
+    espacioFirmaRecibe: true,
+    camposObligatorios: REFERENCIA,
+    leyendas: [],
+  },
+  {
+    codigo: "07",
+    clave: "NOTA_DEBITO",
+    nombre: "Nota de débito",
+    titulo: "NOTA DE DÉBITO",
+    emitible: true,
+    requiereReferencia: true,
+    referenciaTipos: ["01", "04"],
+    signoVentas: 1,
+    camposObligatorios: REFERENCIA,
+    leyendas: [],
+  },
+  ...(
+    [
+      ["05", "COMPROBANTE_RETENCION", "Comprobante de retención"],
+      ["08", "GUIA_REMISION", "Guía de remisión"],
+      ["10", "FACTURA_PREVALORADA", "Factura prevalorada"],
+      ["11", "BOLETA_COMPRA", "Boleta de compra"],
+      ["12", "CONSTANCIA_DONACION", "Constancia de donación"],
+    ] as const
+  ).map(
+    ([codigo, clave, nombre]): TipoDocumentoRegla => ({
+      codigo,
+      clave,
+      nombre,
+      titulo: nombre.toUpperCase(),
+      emitible: false,
+      requiereReferencia: false,
+      signoVentas: 1,
+      camposObligatorios: [],
+      leyendas: [],
+      nota: "En el catálogo del Reglamento; el prototipo no lo emite.",
+    }),
+  ),
+  {
+    codigo: "09",
+    clave: "TICKET",
+    nombre: "Ticket (máquina registradora)",
+    titulo: "TICKET",
+    emitible: false,
+    requiereReferencia: false,
+    signoVentas: 1,
+    camposObligatorios: [],
+    leyendas: [],
+    nota: "VERIFICAR: el art. 17 del Reglamento dice 09 en la numeración y 03 en el último párrafo. Código configurable; numeración de 10 dígitos sin establecimiento ni punto de emisión.",
+  },
+];
+
 export const HN_2026_V1: ReglasFiscales = {
   version: "hn-2026-v1",
+  activa: true,
   pais: "HN",
   nombre: "Honduras – Régimen de Facturación (Acuerdo 481-2017 y reformas)",
   vigenteDesde: "2018-01-01",
   baseLegal: [
-    "Acuerdo SAR 481-2017: Reglamento del Régimen de Facturación, Otros Documentos Fiscales y Registro Fiscal de Imprentas (La Gaceta 34,413), reformado por 609-2017, 725-2018 y 817-2018 (texto consolidado SAR)",
-    "Ley del Impuesto sobre Ventas (Decreto-Ley 24 y reformas)",
+    "Acuerdo SAR 481-2017, Reglamento del Régimen de Facturación, Otros Documentos Fiscales y Registro Fiscal de Imprentas (texto consolidado con 609-2017, 725-2018 y 817-2018)",
+    "Ley del Impuesto sobre Ventas, Decreto-Ley 24 (texto consolidado hasta Decreto 59-2022), arts. 3, 6, 9 y 15",
+    "Acuerdo 017-2017, Reglamento del Registro de Exonerados",
     "Decreto 131-98, art. 43: tasa por servicios turísticos 4 % sobre alojamiento",
+    "Código Tributario, arts. 58 y 144: conservación de documentos",
   ],
   moneda: { codigo: "HNL", simbolo: "L", singular: "LEMPIRA", plural: "LEMPIRAS", decimales: 2 },
+  // Ley ISV art. 9: menos de 0.005 baja, 0.005 o más sube. Por línea: VERIFICAR (la ley no dice si por línea o por total).
   redondeo: { decimales: 2, modo: "mitad-arriba", nivel: "linea" },
   rtn: {
     longitud: 14,
     patron: /^\d{14}$/,
-    descripcion: "Registro Tributario Nacional: 14 dígitos numéricos",
+    descripcion: "Registro Tributario Nacional: 14 dígitos (el Reglamento no fija la longitud; validación práctica)",
   },
   cai: {
     patronMinimo: /^[0-9A-Z]+(-[0-9A-Z]+)*$/,
     patron: /^[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{2}$/,
     ejemplo: "35BD6A-0195F4-B34BAA-8B7D13-37791A-2D",
     descripcion:
-      "Código de Autorización de Impresión: serie alfanumérica que genera el SAR. Formato habitual observado 6-6-6-6-6-2 (no fijado por la norma)",
+      "Clave de Autorización de Impresión: serie alfanumérica que genera el SAR. Formato habitual 6-6-6-6-6-2 (la norma no lo fija: VERIFICAR)",
+    vigenciaMaximaDias: 365, // art. 62: máximo 1 año
   },
   numeracion: {
     separador: "-",
@@ -47,7 +150,7 @@ export const HN_2026_V1: ReglasFiscales = {
       tipo: "gravado",
       etiquetaBase: "Importe gravado 15 %",
       etiquetaImpuesto: "ISV 15 %",
-      descripcion: "Tasa general del Impuesto sobre Ventas",
+      descripcion: "Tasa general del ISV (Ley ISV art. 6). Incluye alimentos preparados.",
     },
     {
       codigo: "ISV18",
@@ -56,7 +159,8 @@ export const HN_2026_V1: ReglasFiscales = {
       tipo: "gravado",
       etiquetaBase: "Importe gravado 18 %",
       etiquetaImpuesto: "ISV 18 %",
-      descripcion: "Cerveza, aguardiente, licores y otras bebidas alcohólicas; cigarrillos; boletos aéreos en clase ejecutiva, primera o de negocios",
+      descripcion:
+        "Cerveza, aguardiente, licores y otras bebidas alcohólicas; cigarrillos; boletos aéreos en clase superior a la económica (boletos: VERIFICAR con el SAR).",
     },
     {
       codigo: "EXENTO",
@@ -64,7 +168,7 @@ export const HN_2026_V1: ReglasFiscales = {
       tasaBp: 0,
       tipo: "exento",
       etiquetaBase: "Importe exento",
-      descripcion: "Bienes y servicios exentos por ley (p. ej. canasta básica, medicinas)",
+      descripcion: "Bienes y servicios exentos por ley (Ley ISV art. 15: canasta básica, medicinas, etc.)",
     },
     {
       codigo: "EXONERADO",
@@ -72,7 +176,15 @@ export const HN_2026_V1: ReglasFiscales = {
       tasaBp: 0,
       tipo: "exonerado",
       etiquetaBase: "Importe exonerado",
-      descripcion: "Venta a un comprador con exoneración vigente (requiere datos de exoneración)",
+      descripcion: "Venta a un comprador exonerado (requiere OCE, constancia de exonerado o registro SAG)",
+    },
+    {
+      codigo: "CERO",
+      nombre: "Alícuota cero (exportación)",
+      tasaBp: 0,
+      tipo: "cero",
+      etiquetaBase: "Importe alícuota cero",
+      descripcion: "Exportaciones (Ley ISV art. 6 último párrafo; Reglamento art. 12)",
     },
   ],
   cargosAdicionales: [
@@ -82,92 +194,36 @@ export const HN_2026_V1: ReglasFiscales = {
       tasaBp: 400,
       giros: ["hotel"],
       descripcion:
-        "4 % sobre el alojamiento diario en hoteles (Decreto 131-98, art. 43); el hotel la retiene y la entera al SAR. Se muestra aparte y fuera de la base del ISV (presentación no confirmada).",
+        "4 % sobre el alojamiento diario en hoteles (Decreto 131-98, art. 43); el hotel la retiene y la entera al SAR. Se muestra aparte y fuera de la base del ISV (presentación: VERIFICAR).",
     },
   ],
-  tiposDocumento: [
-    {
-      codigo: "01",
-      clave: "FACTURA",
-      nombre: "Factura",
-      titulo: "FACTURA",
-      requiereReferencia: false,
-      signoVentas: 1,
-      camposObligatorios: [{ ruta: "cliente.nombre", etiqueta: "Nombre o razón social del cliente" }],
-      leyendas: [],
-    },
-    {
-      codigo: "04",
-      clave: "RECIBO",
-      nombre: "Recibo por honorarios profesionales",
-      titulo: "RECIBO POR HONORARIOS",
-      requiereReferencia: false,
-      signoVentas: 1,
-      camposObligatorios: [{ ruta: "cliente.nombre", etiqueta: "Nombre o razón social del cliente" }],
-      leyendas: [],
-      nota: "Código 04 confirmado. El Acuerdo 739-2026 dispone que el recibo por honorarios se emita en la Oficina Virtual del SAR; verificar antes de usarlo en producción.",
-    },
-    {
-      codigo: "06",
-      clave: "NOTA_CREDITO",
-      nombre: "Nota de crédito",
-      titulo: "NOTA DE CRÉDITO",
-      requiereReferencia: true,
-      referenciaTipos: ["01", "04"],
-      signoVentas: -1,
-      espacioFirmaRecibe: true,
-      camposObligatorios: [
-        { ruta: "cliente.nombre", etiqueta: "Nombre o razón social del cliente" },
-        { ruta: "cliente.rtn", etiqueta: "RTN del adquirente" },
-        { ruta: "referencia.numero", etiqueta: "Número del documento que modifica" },
-        { ruta: "referencia.cai", etiqueta: "CAI del documento que modifica" },
-        { ruta: "referencia.fecha", etiqueta: "Fecha del documento que modifica" },
-        { ruta: "referencia.motivo", etiqueta: "Motivo de la emisión" },
-      ],
-      leyendas: [],
-    },
-    {
-      codigo: "07",
-      clave: "NOTA_DEBITO",
-      nombre: "Nota de débito",
-      titulo: "NOTA DE DÉBITO",
-      requiereReferencia: true,
-      referenciaTipos: ["01", "04"],
-      signoVentas: 1,
-      camposObligatorios: [
-        { ruta: "cliente.nombre", etiqueta: "Nombre o razón social del cliente" },
-        { ruta: "cliente.rtn", etiqueta: "RTN del adquirente" },
-        { ruta: "referencia.numero", etiqueta: "Número del documento que modifica" },
-        { ruta: "referencia.cai", etiqueta: "CAI del documento que modifica" },
-        { ruta: "referencia.fecha", etiqueta: "Fecha del documento que modifica" },
-        { ruta: "referencia.motivo", etiqueta: "Motivo de la emisión" },
-      ],
-      leyendas: [],
-    },
-  ],
+  tiposDocumento: TIPOS_DOCUMENTO_HN,
   exoneracion: {
     campos: [
-      { clave: "ordenCompraExenta", etiqueta: "N° correlativo de orden de compra exenta", obligatorio: true },
-      { clave: "constanciaExonerado", etiqueta: "N° correlativo de constancia de registro de exonerado", obligatorio: true },
-      { clave: "registroSag", etiqueta: "N° identificativo del registro de la SAG", obligatorio: false, ayuda: "Sólo para compras agropecuarias exoneradas" },
+      { clave: "ordenCompraExenta", etiqueta: "N° de Orden de Compra Exenta", obligatorio: false },
+      { clave: "constanciaExonerado", etiqueta: "N° de Constancia del Registro de Exonerados", obligatorio: false },
+      { clave: "registroSag", etiqueta: "N° de Registro de la SAG", obligatorio: false, ayuda: "Sector agroindustrial" },
     ],
+    minimoCampos: 1, // art. 11 num. 4: uno u otro "según corresponda"
     requiereRtnCliente: true,
   },
-  consumidorFinal: { nombre: "CONSUMIDOR FINAL", umbralIdentificacion: 1_000_000 },
+  consumidorFinal: { nombre: "CONSUMIDOR FINAL", umbralIdentificacion: 1_000_000 }, // L 10,000.00, art. 11
   leyendasGenerales: [],
   leyendasOpcionales: [
     {
       texto: "LA FACTURA ES BENEFICIO DE TODOS, EXÍJALA",
       imprimirPorDefecto: true,
-      nota: "Práctica común; no se encontró en el texto normativo revisado.",
+      nota: "Práctica común; no aparece en el texto normativo revisado.",
     },
   ],
   leyendaCopias: "ORIGINAL: CLIENTE / COPIA: OBLIGADO TRIBUTARIO EMISOR",
   modalidad: "preimpresa-o-autoimpresor",
   camposImprenta: [
-    { ruta: "imprenta.nombre", etiqueta: "Imprenta / sistema" },
+    { ruta: "imprenta.nombre", etiqueta: "Imprenta" },
     { ruta: "imprenta.rtn", etiqueta: "RTN imprenta" },
-    { ruta: "imprenta.certificado", etiqueta: "N° de certificado de autorización" },
+    { ruta: "imprenta.certificado", etiqueta: "N° de certificado del Registro Fiscal de Imprentas" },
   ],
+  conservacionAnios: 5,
+  // art. 59: el nuevo CAI se pide en los 2 meses previos a la fecha límite.
   alertasPorDefecto: { porcentajeRestante: 10, numerosRestantes: 0, diasAntes: 60 },
 };

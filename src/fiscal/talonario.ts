@@ -32,6 +32,12 @@ export function validarTalonario(t: Omit<Talonario, "id" | "creadoEn">, reglas: 
   if (t.siguiente < t.rangoInicial || t.siguiente > t.rangoFinal + 1)
     errores.push("El siguiente correlativo debe estar dentro del rango");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(t.fechaLimite)) errores.push("Fecha límite de emisión inválida");
+  else if (t.fechaAutorizacion) {
+    const dias = diasEntre(t.fechaAutorizacion, t.fechaLimite);
+    if (dias < 0) errores.push("La fecha límite no puede ser anterior a la autorización");
+    else if (dias > reglas.cai.vigenciaMaximaDias)
+      errores.push(`La autorización dura como máximo ${reglas.cai.vigenciaMaximaDias} días (1 año): revise la fecha límite`);
+  }
   return errores;
 }
 

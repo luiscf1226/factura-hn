@@ -5,7 +5,7 @@
  * no requiere tocarlos.
  */
 
-export type TipoImpuesto = "gravado" | "exento" | "exonerado";
+export type TipoImpuesto = "gravado" | "exento" | "exonerado" | "cero";
 
 export interface ImpuestoRegla {
   /** Código interno estable, p. ej. "ISV15". Se guarda en cada línea. */
@@ -57,6 +57,8 @@ export interface TipoDocumentoRegla {
   nombre: string;
   /** Título impreso en el documento. */
   titulo: string;
+  /** Si el prototipo permite emitirlo. Los demás quedan en el catálogo como referencia. */
+  emitible: boolean;
   /** Si debe referenciar un documento original (notas de crédito/débito). */
   requiereReferencia: boolean;
   /** Tipos de documento que puede referenciar. */
@@ -73,8 +75,15 @@ export interface TipoDocumentoRegla {
   nota?: string;
 }
 
+export interface CampoElectronico {
+  clave: "caee" | "firma" | "urlValidacion" | "estadoTransmision" | string;
+  etiqueta: string;
+}
+
 export interface ReglasFiscales {
   version: string;
+  /** false = versión preparada pero desactivada: nunca se elige como vigente. */
+  activa: boolean;
   pais: "HN";
   nombre: string;
   /** Fecha (YYYY-MM-DD) desde la que aplica. */
@@ -103,6 +112,8 @@ export interface ReglasFiscales {
     patron: RegExp;
     ejemplo: string;
     descripcion: string;
+    /** Vigencia máxima de la autorización en días, contada desde la fecha de autorización. */
+    vigenciaMaximaDias: number;
   };
   numeracion: {
     separador: string;
@@ -114,6 +125,8 @@ export interface ReglasFiscales {
   tiposDocumento: TipoDocumentoRegla[];
   exoneracion: {
     campos: CampoExoneracion[];
+    /** Cantidad mínima de campos de exoneración que deben llenarse (p. ej. 1: OCE, constancia o SAG). */
+    minimoCampos: number;
     /** Si hay líneas exoneradas, el cliente debe tener RTN. */
     requiereRtnCliente: boolean;
   };
@@ -131,5 +144,14 @@ export interface ReglasFiscales {
   modalidad: "preimpresa-o-autoimpresor" | "electronica";
   /** Datos de la imprenta (sólo documentos preimpresos; se imprimen si el emisor los tiene). */
   camposImprenta: CampoRegla[];
+  /** Años que deben conservarse los documentos. */
+  conservacionAnios: number;
+  /** Sólo en modalidad electrónica: campos reservados (no implementados). */
+  electronica?: {
+    campos: CampoElectronico[];
+    plazoTransmisionHoras: number;
+    leyendaRepresentacionGrafica: string;
+    transmisionImplementada: false;
+  };
   alertasPorDefecto: { porcentajeRestante: number; numerosRestantes: number; diasAntes: number };
 }

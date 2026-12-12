@@ -1,5 +1,6 @@
 import type { ReglasFiscales } from "../tipos";
 import { HN_2026_V1 } from "./hn-2026-v1";
+import { HN_2027_E1 } from "./hn-2027-e1";
 
 /**
  * Registro de versiones de reglas fiscales. Para agregar una versión:
@@ -7,7 +8,7 @@ import { HN_2026_V1 } from "./hn-2026-v1";
  * 2. Agregarla a REGISTRO con su `vigenteDesde`.
  * Ver docs/reglas-fiscales.md.
  */
-export const REGISTRO: ReglasFiscales[] = [HN_2026_V1];
+export const REGISTRO: ReglasFiscales[] = [HN_2026_V1, HN_2027_E1];
 
 export class RegistroReglas {
   private readonly versiones: ReglasFiscales[];
@@ -32,11 +33,15 @@ export class RegistroReglas {
     return r;
   }
 
-  /** Versión vigente en una fecha (YYYY-MM-DD): la de `vigenteDesde` más reciente que no haya vencido. */
+  /**
+   * Versión vigente en una fecha (YYYY-MM-DD): la activa con `vigenteDesde`
+   * más reciente que no haya vencido. Las versiones con `activa: false`
+   * (preparadas) nunca se eligen.
+   */
   vigente(fecha: string): ReglasFiscales {
     const dia = fecha.slice(0, 10);
     const candidatas = this.versiones.filter(
-      (v) => v.vigenteDesde <= dia && (!v.vigenteHasta || dia <= v.vigenteHasta),
+      (v) => v.activa && v.vigenteDesde <= dia && (!v.vigenteHasta || dia <= v.vigenteHasta),
     );
     const r = candidatas[candidatas.length - 1];
     if (!r) throw new Error(`No hay reglas fiscales vigentes para ${dia}`);
