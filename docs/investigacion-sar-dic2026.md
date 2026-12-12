@@ -408,3 +408,88 @@ Fuentes: [Ley de Equidad y Desarrollo Integral para las Personas con Discapacida
 6. Que SEDESOL cobre o reembolse descuentos: no se encontró fuente.
 7. Reformas a la Ley del ISV y al Código Tributario posteriores a 2022 y 2020.
 8. Valores en lempiras de multas (salario mínimo promedio) y de la base exenta de ISR.
+
+
+---
+
+## Pendientes resueltos (seguimiento del 12-dic-2026)
+
+### P1. Fecha obligatoria de la factura electrónica (Acuerdo 739-2026)
+
+**Resultado: NO hay fecha de obligatoriedad publicada, ni calendario por grupo de contribuyentes, al 12-dic-2026.**
+
+- El [Acuerdo 739-2026](https://www.sar.gob.hn/download/acuerdo-no-739-2026/) (La Gaceta 37,314 del 7-dic-2026) **no contiene artículos transitorios con fechas**. Revisé el texto completo: no hay fecha de inicio de obligatoriedad, ni lista de grupos, ni plazos por categoría.
+- Lo único con plazo es el **art. 4**: el Acuerdo entra en vigor "dentro de los treinta (30) días calendario siguientes" a su publicación. Contando desde el 7-dic-2026 eso da el **6-ene-2027** (cálculo mío; el acuerdo no escribe esa fecha). Esa es la vigencia de la *reforma*, **no** la obligación de emitir facturas electrónicas.
+- El **art. 57 reformado** dice que, para la incorporación gradual, "la Administración Tributaria deberá aprobar un Acuerdo en donde se establezca la obligación de emitir Documentos Fiscales Electrónicos". También autoriza **pilotos** con un grupo reducido, designado **mediante Acuerdo**, y a decidir por Acuerdo qué tipos de documentos se emiten electrónicamente.
+- El **art. 58** deja los **protocolos técnicos** (plazos de transmisión, JSON, firma, CAEE) a otro Acuerdo del SAR.
+- El **art. 61 reformado** permite seguir con máquina registradora y sistemas computarizados "hasta que la Administración Tributaria establezca la obligación".
+- El **art. 76 reformado**: cuando la obligación entre en vigor, no se pueden usar otros medios aunque queden rangos o plazos, y lo no usado se notifica en los primeros 10 días hábiles del mes siguiente.
+- Comunicados del SAR: el único publicado sobre el tema es del [3-dic-2026, reunión con la CCIT](https://www.sar.gob.hn/2026/12/sar-fortalece-dialogo-con-sector-empresarial/), que no da fechas. Busqué en el sitio del SAR y en prensa; no encontré calendario.
+- Fuentes secundarias: [KPMG, 10-dic-2026](https://kpmg.com/us/en/taxnewsflash/news/2026/12/honduras-electronic-invoicing-regulations.html) dice que no se ha fijado fecha general; [hondurascontable](https://hondurascontable.com/facturacion-electronica-honduras-acuerdo-739-2026-analisis-contribuyentes/) y [finzcloud](https://finzcloud.com/blog/acuerdo-739-2026-factura-electronica-honduras) coinciden en que falta el anuncio del SAR.
+- **No pude revisar las redes sociales del SAR** (no hay acceso desde este entorno). Si hay anuncios solo en redes, no están cubiertos.
+- **Para el prototipo:** dejar el parámetro "fecha de obligatoriedad" vacío y vigilar los acuerdos del SAR. Mientras tanto todo sigue con CAI.
+
+### P2. Código del Ticket: 09 o 03
+
+**Resultado: el código vigente es 09.** El "03" es un resto del texto original que no se eliminó.
+
+- **Texto original del Acuerdo 481-2017** ([TSC, La Gaceta 34,413](https://www.tsc.gob.hn/web/leyes/Acuerdo_No_481_2017.pdf)): el art. 17 num. 4 pedía numeración de "como mínimo de 4 dígitos" y al final decía "El Ticket tendrá como código 03". En ese texto la **Factura Prevalorada era 02** (luego pasó a 10).
+- **Acuerdo 609-2017** ([SAR, primera reforma, La Gaceta 34,457 del 2-oct-2017](https://www.sar.gob.hn/download/acuerdo-609-2017-no-34457-del-2-de-octubre-2017-reformar-los-articulos-4-numeral-36-11-15-numeral-6-inciso-c-17-numeral-4-20-numeral-5-inciso-c-23-numeral-7-25-numeral-5-inciso-c-27-nume/)): reformó expresamente el **art. 17 numeral 4** y fijó numeración de **mínimo 10 dígitos**: los dos primeros "identificarán el código del Ticket, según el siguiente detalle: **09 = Ticket**" y los ocho restantes el correlativo (desde 00000001, reinicio tras 99999999). En la misma reforma, la Factura Prevalorada pasó a **10** y la Boleta de Compra a **11**.
+- **Texto consolidado oficial del SAR (2020)**: recoge la versión reformada "09 = Ticket" en el numeral 4, pero **conserva la frase final "El Ticket tendrá como código 03"**, que la reforma no tocó. De ahí la contradicción.
+- **Acuerdo 739-2026**: no reforma el art. 17 (no aparece en la lista de artículos reformados).
+- **Oficina Virtual (guía oficial SAR-927/SAR-924)**: las capturas del [documento de ayuda](https://www.sar.gob.hn/download/ayuda-solicitud-de-autorizacion-de-impresion-por-imprenta-y-auto-impresor-2025/) muestran el tipo de documento como "**01 - Factura**", es decir, el sistema usa el esquema de dos dígitos del reglamento. **No muestran el catálogo completo ni el ticket**, así que no confirman 09 por sí solas. No pude entrar a la Oficina Virtual (requiere sesión) ni encontrar FAQ del SAR sobre el código del ticket.
+- **Conclusión:** aplicar **09** en el número del ticket (formato mínimo 09NNNNNNNN), porque es la norma posterior y específica (609-2017). El "03" queda como inconsistencia editorial. **[Recomendación; no hay aclaración oficial del SAR que lo resuelva.]**
+
+### P3. Orden de Compra Exenta (OCE)
+
+**Normas que la rigen (oficiales):**
+- [Acuerdo 143-2025, La Gaceta 36,830 del 6-may-2025](https://www.tsc.gob.hn/web/leyes/Acuerdo-143-2025.pdf): Reglamento de procedimientos de verificación y control de exoneraciones. **Art. 3 num. 21** define la OCE: "documento con una numeración correlativa **emitido por la DGEFFA** en el que se autoriza que un obligado tributario realice una importación o compra local libre de pago del Impuesto Sobre Ventas respectivo por gozar de una exoneración reconocida". **Art. 3 num. 22**: PAMEH es la plataforma electrónica para tramitar exoneraciones y reportar transacciones. **Art. 3 num. 31**: las OCE se pueden suspender cuando se cancela la exoneración.
+- [Acuerdo 017-2017, Reglamento del Registro de Exonerados](https://www.sar.gob.hn/download/acuerdo-017-2017-no-34311-del-8-de-abril-2017-reglamento-del-registro-de-exonerados/): inscripción y constancia anual.
+- [Acuerdo 222-2020, Instructivo consolidado, La Gaceta 35,215 del 1-abr-2020](https://sag.gob.hn/wp-content/uploads/2026/02/ACUERDO-No.-222-2020-01-abril-2020-Instructivo-Consolidado.pdf) (sector agroindustrial, Decreto 119-2016): art. 26 c) la OCE "es emitida después de haber obtenido la Resolución de Exoneración"; art. 31 el beneficiario presenta ante Finanzas las OCE que avalan sus importaciones con la factura proforma; art. 35 la venta a exonerados se documenta con factura según el Reglamento de Facturación, sin ISV; art. 36 el vendedor verifica la condición con el número identificativo SAG (personas naturales) o la Constancia del Registro de Exonerados (personas jurídicas); **art. 37** los vendedores deben presentar a la DGCFA, dentro de los primeros 10 días después de cada trimestre, un informe con el número de DUCA, **número de la OCE**, cantidad y descripción de bienes, RTN y nombre del adquirente.
+- [Circular DGCFA-C-0001-2015](https://www.sar.gob.hn/download/circular-dgcfa-c-0001-2015-del-23-de-febrero-de-2015-aclaracion-sobre-la-regulacion-de-las-ordenes-de-compra-exenta-a-partir-del-23-de-septiembre-2): histórica; aclara que la antigua DEI autorizaba las OCE. Hoy la autoridad es la DGEFFA (antes DGCFA).
+
+**Quién la emite.** **No es el SAR ni su Oficina Virtual.** La emite/autoriza la **DGEFFA (Dirección General de Exoneraciones Fiscales y Franquicias Aduaneras) de la Secretaría de Finanzas**, y la **crea el propio comprador exonerado en la plataforma PAMEH** (http://juno.sefin.gob.hn/PAMEH/). Luego la imprime y **la entrega al proveedor** ([Portal de trámites, trámite 456 "Órdenes de Compra Exenta"](https://tramites.diger.gob.hn/landingPage/DetalleTramite/456), ficha oficial del trámite). Requisitos del trámite: inscripción en el Registro de Exonerados, usuario en PAMEH, certificación de la resolución de exoneración, y factura proforma o cotización.
+
+**Flujo según esa ficha (comprador):** crear usuario en PAMEH, crear la OCE, imprimirla y entregarla al proveedor, **liquidarla o anularla** en PAMEH, generar el informe de OCE y presentarlo en ventanilla de la DGEFFA **en los primeros 5 días hábiles del mes**; la unidad de monitoreo lo revisa. Después de la compra, el comprador obtiene la factura original del proveedor.
+
+**Formato y numeración.** Numeración correlativa (Acuerdo 143-2025 art. 3 num. 21). **No encontré el formato exacto** (longitud, prefijos) en fuente oficial accesible. **[NO VERIFICADO]**
+
+**Vigencia.** **No encontré** un plazo de vigencia de la OCE en fuente oficial accesible. Los manuales de SEFIN (informe de OCE, desbloqueo de OCE) y la página PAMEH de SEFIN no respondieron desde este entorno. **[NO VERIFICADO]**
+
+**Qué registra el vendedor en la factura.** El número correlativo de la **Orden de Compra Exenta**, o de la **Constancia del Registro de Exonerados**, o del **registro SAG**, según corresponda ([Reglamento art. 10 num. 8 y art. 11 num. 4](https://www.sar.gob.hn/download/texto-consolidado-reglamento-del-regimen-de-facturacion-otros-documentos-fiscales-y-registro-fiscal-de-imprentas-contenido-en-el-acuerdo-481-2017-segun-acuerdos-609-2017-725-2018-y-817-2018/)). Se discrimina el valor exonerado (art. 11). Entre zonas libres no se exige OCE (art. 13).
+
+**Cómo la reporta el vendedor.**
+- Para el sector agroindustrial (Decreto 119-2016), informe trimestral a la DGCFA con el número de OCE (Acuerdo 222-2020 art. 37).
+- **No encontré una norma general** que obligue al vendedor a reportar el número de OCE en el libro de ventas o en la declaración de ISV (formulario 201). El comprador sí reporta sus OCE a Finanzas (informe mensual). **[NO VERIFICADO para el caso general]**
+- **Para el prototipo:** guardar el número de OCE por factura, permitir exportar el listado de ventas exoneradas con OCE, RTN y nombre del cliente, y no validar formato ni vigencia hasta conocerlos.
+
+### P4. Multas en lempiras (Código Tributario art. 160)
+
+**Base:** [Código Tributario, texto actualizado por el SAR hasta el Decreto 180-2020](https://www.sar.gob.hn/download/texto-actualizado-codigo-tributario-decreto-170-2016-hasta-el-decreto-180-2020-preparado-por-el-departamento-de-asesoria-y-procuracion-legal-de-la-dnj/), art. 160 num. 1. La tabla se expresa en **salarios mínimos promedio**. **No verifiqué reformas posteriores a 2020.**
+
+**Salario mínimo promedio vigente 2026:** **L 14,917.20**, según el [Comunicado SAR-19-2026 (12-may-2026)](https://www.sar.gob.hn/2026/05/salario-minimo-promedio-vigente-2026/), que remite al Acuerdo Ejecutivo SETRASS-233-2026 (La Gaceta 37,129 del 29-abr-2026). La [tabla oficial de la Secretaría de Trabajo 2026](https://www.trabajo.gob.hn/wp-content/uploads/2026/05/TABLA-SALARIO-MINIMO-2026-.pdf) muestra el mismo promedio. El SAR dice que ese monto se usa para efectos tributarios desde su publicación.
+
+**Cálculo (todas las cifras en lempiras son CALCULADAS por mí: porcentaje × 14,917.20):**
+
+| Ingresos brutos anuales | Multa (art. 160 num. 1) | Cálculo | Multa en lempiras |
+|---|---|---|---|
+| L 0.01 a 250,000 | 10% de un SMP | 0.10 × 14,917.20 | **1,491.72** |
+| L 250,000.01 a 500,000 | 25% | 0.25 × 14,917.20 | **3,729.30** |
+| L 500,000.01 a 1,000,000 | 50% | 0.50 × 14,917.20 | **7,458.60** |
+| L 1,000,000.01 a 5,000,000 | 1 SMP | 1 × 14,917.20 | **14,917.20** |
+| L 5,000,000.01 a 10,000,000 | 2 SMP | 2 × 14,917.20 | **29,834.40** |
+| L 10,000,000.01 a 50,000,000 | 5 SMP | 5 × 14,917.20 | **74,586.00** |
+| L 50,000,000.01 a 100,000,000 | 10 SMP | 10 × 14,917.20 | **149,172.00** |
+| Más de 100,000,000 | 10 SMP + 1% de un SMP por cada L 500,000 adicionales | 149,172.00 + (exceso ÷ 500,000) × 149.17 | **variable** |
+
+Ejemplo calculado: ingresos de L 150,000,000 → exceso 50,000,000 ÷ 500,000 = 100 tramos × 149.17 = 14,917.20 → multa 149,172.00 + 14,917.20 = **L 164,089.20**.
+
+**Otros supuestos (calculados):**
+- Contribuyente con menos de 12 meses de actividad: 25% de un SMP = **L 3,729.30** (art. 160 num. 8).
+- Reincidencia de la misma infracción en 24 meses: sanción + 25% (art. 160 num. 9). Por tramo: 1,864.65; 4,661.63; 9,323.25; 18,646.50; 37,293.00; 93,232.50; 186,465.00.
+- Cierre por no emitir documento fiscal (art. 161): primera infracción = multa de la tabla; primera reincidencia = multa + 50% (art. 161 num. 3 b): 2,237.58; 5,593.95; 11,187.90; 22,375.80; 44,751.60; 111,879.00; 223,758.00. Nueva reincidencia = cierre temporal indefinido.
+- Reducción por regularizar (art. 162): 50%, 30% o 10% según el momento, más 20% adicional para pequeños contribuyentes.
+- La tabla usa los ingresos brutos del último ejercicio fiscal cerrado (art. 160 num. 8).
+
+### Estado de los demás pendientes del informe original
+Siguen abiertos: formato del CAI, código 02, procedimiento de la Orden de Compra Exenta en detalle (formato, vigencia), porcentajes de tercera edad tras 2023/2026, numerales 6 a 9 del art. 53 de la ley de discapacidad y reformas posteriores a la Ley del ISV y al Código Tributario.

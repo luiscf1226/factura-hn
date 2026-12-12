@@ -115,12 +115,21 @@ export default function Landing() {
             <li>ISV 15 % y 18 %, importes exentos y exonerados, con los datos de la orden de compra exenta y la constancia de exonerado.</li>
             <li>Consumidor final, y nombre e identidad cuando la venta pasa de L 10,000.</li>
             <li>Notas de crédito (06) y débito (07) ligadas al documento original.</li>
+            <li>Descuentos de ley (tercera y cuarta edad, discapacidad) configurables, con datos del beneficiario y reporte de lo deducible de renta.</li>
             <li>Reglas fiscales versionadas: cuando cambie la norma (por ejemplo, la facturación electrónica del Acuerdo 739-2026), se agrega una versión nueva sin rehacer el sistema.</li>
           </ul>
-          <div className="aviso aviso-ambar" style={{ alignSelf: "start" }}>
+          <div style={{ display: "grid", gap: 12, alignSelf: "start" }}>
+          <div className="aviso aviso-info">
+            <strong>¿Por qué importa?</strong> Facturar sin los requisitos tiene multas de <strong>L 1,491.72 a L 149,172</strong> según los
+            ingresos del negocio, y la reincidencia puede llevar al cierre del establecimiento (Código Tributario, arts. 160 y 161; montos calculados
+            con el salario mínimo promedio 2026 de L 14,917.20).
+            <div className="chico" style={{ marginTop: 6 }}>Dato de referencia, no es asesoría legal. Confirme su caso con su contador.</div>
+          </div>
+          <div className="aviso aviso-ambar">
             <strong>Importante:</strong> esto es un prototipo. FacturaHN todavía <strong>no está autorizado ni registrado ante el SAR</strong> como sistema
             de facturación y no envía documentos al SAR. Para emitir documentos válidos necesita su CAI vigente y la modalidad de impresión que el SAR le
             autorice. Consulte siempre con su contador.
+          </div>
           </div>
         </div>
       </section>

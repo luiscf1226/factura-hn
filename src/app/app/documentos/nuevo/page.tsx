@@ -14,6 +14,8 @@ import { ahoraHN, fechaCorta } from "@/dominio/fechas";
 import { nuevoId } from "@/datos/repositorio";
 import type { LineaBorrador } from "@/dominio/tipos";
 import { PLANTILLAS } from "@/plantillas/giros";
+import { estaVigente, etiquetaCalculo, resolverAplicable } from "@/descuentos/motor";
+import type { Beneficiario } from "@/descuentos/tipos";
 
 export default function Pagina() {
   return (
@@ -28,7 +30,7 @@ const lineaVacia = (impuesto: string): LineaBorrador => ({ descripcion: "", cant
 function NuevoDocumento() {
   const params = useSearchParams();
   const router = useRouter();
-  const { emisores, talonarios, clientes, documentos, emisorActivo, repo, recargar } = useDatos();
+  const { emisores, talonarios, clientes, documentos, emisorActivo, repo, recargar, catalogo } = useDatos();
   const ahora = ahoraHN();
   const reglas = reglasVigentes(ahora);
   const original = documentos.find((d) => d.id === params.get("ref"));
@@ -52,12 +54,15 @@ function NuevoDocumento() {
     original ? original.lineas.map((l) => ({ ...l })) : [lineaVacia(reglas.impuestos[0].codigo)],
   );
   const [exoneracion, setExoneracion] = useState<Record<string, string>>(original?.exoneracion ?? {});
+  const [exoTipoElegido, setExoTipoElegido] = useState<string | undefined>();
   const [refId, setRefId] = useState(original?.id ?? "");
   const [motivo, setMotivo] = useState("");
   const [camposGiro, setCamposGiro] = useState<Record<string, string>>({});
   const [condicionPago, setCondicionPago] = useState<"Contado" | "Crédito">("Contado");
   const [observaciones, setObservaciones] = useState("");
   const [errores, setErrores] = useState<string[]>([]);
+  const [dlCodigo, setDlCodigo] = useState("");
+  const [beneficiario, setBeneficiario] = useState<Beneficiario>({ nombre: "", tipoDocumento: "", numeroDocumento: "" });
   const [enviando, setEnviando] = useState(false);
 
   const documentosReferenciables = documentos.filter(
@@ -65,15 +70,27 @@ function NuevoDocumento() {
   );
   const docRef = documentos.find((d) => d.id === refId);
 
+  const descuentosVigentes = catalogo.tipos
+    .filter((t) => estaVigente(t, ahora))
+    .sort((a, b) => Number(b.giros?.includes(emisor?.giro ?? "") ?? false) - Number(a.giros?.includes(emisor?.giro ?? "") ?? false));
+  const dlTipo = descuentosVigentes.find((t) => t.codigo === dlCodigo);
+  const dlAplicable = dlTipo && tipoRegla.clave !== "NOTA_CREDITO" ? resolverAplicable(dlTipo, ahora) : undefined;
+
   const totales = useMemo(() => {
     try {
-      return calcularTotales(lineas, reglas);
+      return calcularTotales(lineas, reglas, { descuentoLegal: dlAplicable });
     } catch {
       return null;
     }
-  }, [lineas, reglas]);
+  }, [lineas, reglas, dlAplicable]);
 
   const exoneradas = hayExoneradas(lineas, reglas);
+  const exoTipo =
+    reglas.exoneracion.campos.find((c) => exoneracion[c.clave]?.trim())?.clave ?? exoTipoElegido ?? reglas.exoneracion.campos[0].clave;
+  function cambiarExoTipo(clave: string) {
+    setExoTipoElegido(clave);
+    setExoneracion({ [clave]: "" });
+  }
   const estadoTal = talonario ? estadoTalonario(talonario, ahora) : null;
 
   function elegirReferencia(id: string) {
@@ -125,6 +142,7 @@ function NuevoDocumento() {
       camposGiro,
       condicionPago,
       observaciones: observaciones || undefined,
+      descuentoLegal: dlTipo && dlAplicable ? { catalogoId: catalogo.id, tipo: dlTipo, beneficiario } : undefined,
     };
     try {
       const fresco = await repo.talonarios.obtener(talonario.id);
@@ -387,6 +405,17 @@ function NuevoDocumento() {
                 </div>
                 <div className="fila entre mt chico">
                   <div className="fila">
+                    {dlTipo && (
+                      <label className="fila" style={{ gap: 4 }}>
+                        <input
+                          type="checkbox"
+                          style={{ width: "auto" }}
+                          checked={l.aplicaDescuentoLegal !== false}
+                          onChange={(e) => cambiarLinea(i, { aplicaDescuentoLegal: e.target.checked })}
+                        />
+                        Descuento de ley
+                      </label>
+                    )}
                     {reglas.cargosAdicionales.map((c) => (
                       <label key={c.codigo} className="fila" style={{ gap: 4 }} title={c.descripcion}>
                         <input
@@ -421,26 +450,91 @@ function NuevoDocumento() {
         </button>
       </section>
 
+      {tipoRegla.clave !== "NOTA_CREDITO" && (
+        <section className="tarjeta mb" data-testid="descuento-ley">
+          <h2 style={{ fontSize: 17 }}>Descuento de ley (adulto mayor, discapacidad…)</h2>
+          <div className="grid grid-3">
+            <label className="campo" style={{ gridColumn: "span 2" }}>
+              Tipo de descuento (catálogo {catalogo.id})
+              <select
+                value={dlCodigo}
+                name="descuentoLegal"
+                onChange={(e) => {
+                  setDlCodigo(e.target.value);
+                  const t = catalogo.tipos.find((x) => x.codigo === e.target.value);
+                  setBeneficiario((b) => ({ ...b, tipoDocumento: t?.documentosRespaldo[0] ?? "" }));
+                }}
+              >
+                <option value="">Sin descuento de ley</option>
+                {descuentosVigentes.map((t) => (
+                  <option key={t.codigo} value={t.codigo}>
+                    {t.nombre} · {etiquetaCalculo(t)}
+                    {t.estado !== "verificado" ? " (verificar)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {dlTipo && (
+              <>
+                <div className="chico suave" style={{ alignSelf: "end" }}>
+                  {dlAplicable?.porcentajeBp !== undefined ? `Hoy aplica ${dlAplicable.porcentajeBp / 100} %` : etiquetaCalculo(dlTipo)} sobre{" "}
+                  {dlTipo.aplicaA === "base" ? "la base" : "el ISV"}
+                  {dlTipo.topeCentavos ? `, tope ${formatoLempiras(dlTipo.topeCentavos)}` : ""}. {dlTipo.baseLegal}.
+                </div>
+                <label className="campo">
+                  Nombre del beneficiario
+                  <input value={beneficiario.nombre} name="beneficiarioNombre" onChange={(e) => setBeneficiario({ ...beneficiario, nombre: e.target.value })} />
+                </label>
+                <label className="campo">
+                  Documento de respaldo
+                  <select value={beneficiario.tipoDocumento} name="beneficiarioTipoDoc" onChange={(e) => setBeneficiario({ ...beneficiario, tipoDocumento: e.target.value })}>
+                    {dlTipo.documentosRespaldo.map((d) => (
+                      <option key={d}>{d}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="campo">
+                  Número del documento
+                  <input
+                    value={beneficiario.numeroDocumento}
+                    name="beneficiarioNumero"
+                    onChange={(e) => setBeneficiario({ ...beneficiario, numeroDocumento: e.target.value })}
+                  />
+                </label>
+                {dlTipo.respaldoAdicional && <p className="aviso aviso-info chico" style={{ gridColumn: "1 / -1", margin: 0 }}>Pida también: {dlTipo.respaldoAdicional}.</p>}
+              </>
+            )}
+          </div>
+          {dlTipo && <p className="suave chico mt">Desmarque en cada línea los productos a los que no aplica el descuento.</p>}
+        </section>
+      )}
+
       {exoneradas && (
         <section className="tarjeta mb" data-testid="exoneracion">
           <h2 style={{ fontSize: 17 }}>Datos de exoneración</h2>
-          <p className="suave chico">
-            Hay líneas exoneradas: el cliente debe tener RTN y debe indicar al menos {reglas.exoneracion.minimoCampos} de estos datos, según corresponda.
-          </p>
+          <p className="suave chico">Hay líneas exoneradas: el cliente debe tener RTN y se debe indicar el documento que respalda la exoneración.</p>
           <div className="grid grid-3">
-            {reglas.exoneracion.campos.map((c) => (
-              <label key={c.clave} className="campo">
-                {c.etiqueta}
-                {c.obligatorio ? " *" : ""}
-                <input
-                  value={exoneracion[c.clave] ?? ""}
-                  name={`exo-${c.clave}`}
-                  placeholder={c.ayuda}
-                  onChange={(e) => setExoneracion({ ...exoneracion, [c.clave]: e.target.value })}
-                />
-              </label>
-            ))}
+            <label className="campo">
+              Tipo de documento de exoneración
+              <select value={exoTipo} name="exoTipo" onChange={(e) => cambiarExoTipo(e.target.value)}>
+                {reglas.exoneracion.campos.map((c) => (
+                  <option key={c.clave} value={c.clave}>
+                    {c.etiqueta}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="campo" style={{ gridColumn: "span 2" }}>
+              Número
+              <input
+                value={exoneracion[exoTipo] ?? ""}
+                name="exoNumero"
+                placeholder="Tal como aparece en el documento"
+                onChange={(e) => setExoneracion({ [exoTipo]: e.target.value })}
+              />
+            </label>
           </div>
+          <p className="suave chico">{reglas.exoneracion.campos.find((c) => c.clave === exoTipo)?.ayuda}</p>
         </section>
       )}
 
@@ -486,6 +580,7 @@ function Resumen({ totales, reglasVersion }: { totales: ReturnType<typeof calcul
   const filas: [string, number][] = [
     ["Subtotal", totales.subtotal],
     ["Descuentos y rebajas", -totales.descuentos],
+    ...(totales.descuentosLegales ? ([["Descuento de ley", -totales.descuentosLegales]] as [string, number][]) : []),
     ...reglas.impuestos.map((i) => [i.etiquetaBase, totales.bases[i.codigo] ?? 0] as [string, number]),
     ...reglas.impuestos.filter((i) => i.tasaBp > 0).map((i) => [i.etiquetaImpuesto ?? i.nombre, totales.impuestos[i.codigo] ?? 0] as [string, number]),
     ...reglas.cargosAdicionales.filter((c) => totales.cargos[c.codigo]).map((c) => [c.nombre, totales.cargos[c.codigo]] as [string, number]),

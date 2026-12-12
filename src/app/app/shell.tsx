@@ -15,6 +15,7 @@ const NAV = [
   { href: "/app/emisores", texto: "Negocios" },
   { href: "/app/talonarios", texto: "Talonarios" },
   { href: "/app/clientes", texto: "Clientes" },
+  { href: "/app/descuentos", texto: "Descuentos" },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {

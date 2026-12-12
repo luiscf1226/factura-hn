@@ -52,6 +52,8 @@ export default function Panel() {
       .filter((c) => r.cargos[c.codigo])
       .map((c) => ({ titulo: c.nombre, valor: formatoLempiras(r.cargos[c.codigo] ?? 0), id: c.codigo })),
     { titulo: "Total facturado", valor: formatoLempiras(r.totalFacturado), id: "total" },
+    { titulo: "Descuentos de ley concedidos", valor: formatoLempiras(r.descuentosLegales), id: "dl" },
+    { titulo: "Deducible de renta (estimado)", valor: formatoLempiras(r.deducibleRenta), id: "deducible" },
     { titulo: "Documentos emitidos", valor: String(r.documentos), id: "docs" },
   ];
 

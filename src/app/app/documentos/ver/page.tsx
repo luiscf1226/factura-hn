@@ -176,7 +176,7 @@ function Documento({ doc }: { doc: DocumentoFiscal }) {
                 {(l.cargos ?? []).length > 0 && <span className={s.suave}> (+ {l.cargos!.map((c) => reglas.cargosAdicionales.find((x) => x.codigo === c)?.nombre).join(", ")})</span>}
               </td>
               <td className={s.der}>{formatoLempiras(aCentavos(l.precio))}</td>
-              <td className={s.der}>{formatoLempiras(t.lineas[i]?.descuento ?? 0)}</td>
+              <td className={s.der}>{formatoLempiras((t.lineas[i]?.descuento ?? 0) + (doc.descuentoLegal?.aplicado.aplicaA === "isv" ? 0 : (t.lineas[i]?.descuentoLegal ?? 0)))}</td>
               <td className={s.der}>{formatoLempiras(t.lineas[i]?.base ?? 0)}</td>
               <td className={s.centro}>{etiquetaImp(l.impuesto)}</td>
             </tr>
@@ -189,7 +189,7 @@ function Documento({ doc }: { doc: DocumentoFiscal }) {
           <div className={s.exo}>
             {reglas.exoneracion.campos.map((c) => (
               <div key={c.clave}>
-                {c.etiqueta}: <span className={s.linea}>{doc.exoneracion?.[c.clave] || " "}</span>
+                N° {c.etiqueta}: <span className={s.linea}>{doc.exoneracion?.[c.clave] || " "}</span>
               </div>
             ))}
           </div>
@@ -211,8 +211,18 @@ function Documento({ doc }: { doc: DocumentoFiscal }) {
             </tr>
             <tr>
               <td>Descuentos y rebajas otorgados</td>
-              <td>{formatoLempiras(t.descuentos)}</td>
+              <td>{formatoLempiras(t.descuentos + (t.descuentosLegales ?? 0))}</td>
             </tr>
+            {doc.descuentoLegal && (
+              <tr className={s.detalle}>
+                <td>
+                  · de ley: {doc.descuentoLegal.tipo.nombre}
+                  {doc.descuentoLegal.aplicado.porcentajeBp !== undefined && ` ${doc.descuentoLegal.aplicado.porcentajeBp / 100} %`}
+                  {doc.descuentoLegal.aplicado.aplicaA === "isv" && " (sobre ISV)"}
+                </td>
+                <td>{formatoLempiras(doc.descuentoLegal.monto)}</td>
+              </tr>
+            )}
             {reglas.impuestos.map((i) => (
               <tr key={i.codigo}>
                 <td>{i.etiquetaBase}</td>

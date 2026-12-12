@@ -1,4 +1,5 @@
 import type { Cliente, DocumentoFiscal, Emisor, Talonario } from "@/dominio/tipos";
+import type { CatalogoDescuentos } from "@/descuentos/tipos";
 
 /**
  * Contrato de persistencia. La lógica de negocio sólo depende de esta
@@ -17,6 +18,8 @@ export interface Repositorio {
   talonarios: Coleccion<Talonario>;
   clientes: Coleccion<Cliente>;
   documentos: Coleccion<DocumentoFiscal>;
+  /** Versiones del catálogo de descuentos de ley (una activa). */
+  catalogosDescuento: Coleccion<CatalogoDescuentos>;
   /**
    * Guarda el documento y el talonario actualizado en una sola operación.
    * En una BD real esto es una transacción con bloqueo del talonario.
@@ -92,12 +95,14 @@ export class RepositorioLocal implements Repositorio {
   readonly talonarios: ColeccionKV<Talonario>;
   readonly clientes: ColeccionKV<Cliente>;
   readonly documentos: ColeccionKV<DocumentoFiscal>;
+  readonly catalogosDescuento: ColeccionKV<CatalogoDescuentos>;
 
   constructor(almacen: AlmacenClaveValor) {
     this.emisores = new ColeccionKV(almacen, "emisores");
     this.talonarios = new ColeccionKV(almacen, "talonarios");
     this.clientes = new ColeccionKV(almacen, "clientes");
     this.documentos = new ColeccionKV(almacen, "documentos");
+    this.catalogosDescuento = new ColeccionKV(almacen, "catalogos-descuento");
   }
 
   async emitir(documento: DocumentoFiscal, talonario: Talonario) {
@@ -120,6 +125,7 @@ export class RepositorioLocal implements Repositorio {
     this.talonarios.limpiar();
     this.clientes.limpiar();
     this.documentos.limpiar();
+    this.catalogosDescuento.limpiar();
   }
 }
 

@@ -371,7 +371,11 @@ describe("parámetros oficiales dic-2026", () => {
   it("el catálogo trae los tipos oficiales y sólo emite 01, 04, 06 y 07", () => {
     expect(R.tiposDocumento.map((t) => t.codigo).sort()).toEqual(["01", "04", "05", "06", "07", "08", "09", "10", "11", "12"]);
     expect(R.tiposDocumento.filter((t) => t.emitible).map((t) => t.codigo)).toEqual(["01", "04", "06", "07"]);
-    expect(R.tiposDocumento.find((t) => t.clave === "TICKET")?.nota).toMatch(/VERIFICAR/);
+    const ticket = R.tiposDocumento.find((t) => t.clave === "TICKET")!;
+    expect(ticket.codigo).toBe("09");
+    expect(ticket.numeracionPropia?.patron.test("0900000001")).toBe(true);
+    expect(ticket.numeracionPropia?.patron.test("0300000001")).toBe(false);
+    expect(ticket.numeracionPropia?.patron.test("09000001")).toBe(false);
     expect(() => prepararEmision(borrador, { ...ctx, talonario: { ...talonarioBase, tipoDocumento: "08" } })).toThrow(/no emite/);
   });
 
@@ -397,6 +401,7 @@ describe("parámetros oficiales dic-2026", () => {
       "estadoTransmision",
     ]);
     expect(reglasVigentes("2027-06-01").version).toBe("hn-2026-v1");
+    expect(registroReglas.porVersion("hn-2027-e1").vigenciaPendiente).toMatch(/Acuerdo/);
   });
 
   it("conserva documentos 5 años", () => {

@@ -1,4 +1,5 @@
 import type { TotalesDocumento } from "@/fiscal/calculo";
+import type { DescuentoLegalDocumento } from "@/descuentos/tipos";
 
 export type GiroClave = "hotel" | "restaurante" | "comercio" | "servicios";
 
@@ -87,6 +88,7 @@ export interface LineaBorrador {
   descuento?: number | string;
   impuesto: string;
   cargos?: string[];
+  aplicaDescuentoLegal?: boolean;
 }
 
 export interface ReferenciaDocumento {
@@ -123,6 +125,8 @@ export interface DocumentoFiscal {
   condicionPago: "Contado" | "Crédito";
   observaciones?: string;
   totales: TotalesDocumento;
+  /** Descuento de ley aplicado, con la configuración usada y el beneficiario (respaldo para renta). */
+  descuentoLegal?: DescuentoLegalDocumento;
   totalEnLetras: string;
   estado: "emitido" | "anulado";
   /** Reservado para Documento Fiscal Electrónico (Acuerdo 739-2026). No se usa en hn-2026-v1. */

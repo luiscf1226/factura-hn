@@ -4,6 +4,9 @@ import { calcularTotales, ErrorCalculo } from "./calculo";
 import { totalEnLetras } from "./letras";
 import { esNumeroValido, normalizarRtn, parsearNumero, validarRtn } from "./numeracion";
 import { ErrorTalonario, rangoFormateado, siguienteNumero } from "./talonario";
+import { dividirRedondeando } from "./dinero";
+import type { Beneficiario, DescuentoAplicable, TipoDescuentoLegal } from "@/descuentos/tipos";
+import { resolverAplicable, validarBeneficiario } from "@/descuentos/motor";
 
 export interface BorradorDocumento {
   talonarioId: string;
@@ -16,6 +19,8 @@ export interface BorradorDocumento {
   camposGiro?: Record<string, string>;
   condicionPago?: "Contado" | "Crédito";
   observaciones?: string;
+  /** Descuento de ley elegido por el cajero, tomado del catálogo activo. */
+  descuentoLegal?: { catalogoId: string; tipo: TipoDescuentoLegal; beneficiario: Beneficiario };
 }
 
 export class ErrorEmision extends Error {
@@ -130,9 +135,18 @@ export function prepararEmision(
   const tipo = tipoDocumento(reglas, talonario.tipoDocumento);
   const errores = validarBorrador(b, tipo, reglas, ctx.original);
   if (!tipo.emitible) errores.unshift(`El prototipo no emite ${tipo.nombre.toLowerCase()}.`);
+  let aplicable: DescuentoAplicable | undefined;
+  if (b.descuentoLegal) {
+    errores.push(...validarBeneficiario(b.descuentoLegal.tipo, b.descuentoLegal.beneficiario));
+    try {
+      aplicable = resolverAplicable(b.descuentoLegal.tipo, ctx.fechaEmision);
+    } catch (e) {
+      errores.push((e as Error).message);
+    }
+  }
   let totales;
   try {
-    totales = calcularTotales(b.lineas, reglas);
+    totales = calcularTotales(b.lineas, reglas, { descuentoLegal: aplicable });
   } catch (e) {
     if (e instanceof ErrorCalculo) errores.push(e.message);
     else throw e;
@@ -193,6 +207,21 @@ export function prepararEmision(
     totales,
     totalEnLetras: totalEnLetras(totales.total, { singular: reglas.moneda.singular, plural: reglas.moneda.plural }),
     estado: "emitido",
+    descuentoLegal:
+      b.descuentoLegal && aplicable
+        ? {
+            catalogoId: b.descuentoLegal.catalogoId,
+            tipo: b.descuentoLegal.tipo,
+            aplicado: aplicable,
+            beneficiario: {
+              nombre: b.descuentoLegal.beneficiario.nombre.trim(),
+              tipoDocumento: b.descuentoLegal.beneficiario.tipoDocumento,
+              numeroDocumento: b.descuentoLegal.beneficiario.numeroDocumento.trim(),
+            },
+            monto: totales.descuentosLegales ?? 0,
+            deducibleRenta: dividirRedondeando((totales.descuentosLegales ?? 0) * b.descuentoLegal.tipo.deducibleRentaBp, 10000),
+          }
+        : undefined,
     electronico: reglas.electronica
       ? { estadoTransmision: reglas.electronica.transmisionImplementada ? "pendiente" : "no-implementada" }
       : undefined,
