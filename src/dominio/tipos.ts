@@ -1,0 +1,126 @@
+import type { TotalesDocumento } from "@/fiscal/calculo";
+
+export type GiroClave = "hotel" | "restaurante" | "comercio" | "servicios";
+
+export interface PuntoEmision {
+  codigo: string; // 3 dígitos
+  nombre: string;
+}
+
+export interface Establecimiento {
+  codigo: string; // 3 dígitos
+  nombre: string;
+  direccion: string;
+  puntosEmision: PuntoEmision[];
+}
+
+export interface Producto {
+  id: string;
+  codigo: string;
+  descripcion: string;
+  /** Precio unitario en lempiras, sin ISV. */
+  precio: number;
+  impuesto: string; // código de ImpuestoRegla
+  cargos?: string[]; // códigos de CargoAdicionalRegla
+  unidad?: string;
+}
+
+/** Sólo para documentos preimpresos por imprenta; en autoimpresor se deja vacío. */
+export interface DatosImprenta {
+  nombre: string;
+  rtn: string;
+  certificado: string;
+}
+
+export interface Emisor {
+  id: string;
+  rtn: string;
+  razonSocial: string;
+  nombreComercial: string;
+  giro: GiroClave;
+  direccion: string;
+  telefono: string;
+  correo: string;
+  establecimientos: Establecimiento[];
+  productos: Producto[];
+  imprenta: DatosImprenta;
+  creadoEn: string;
+}
+
+export interface Talonario {
+  id: string;
+  emisorId: string;
+  establecimiento: string;
+  puntoEmision: string;
+  tipoDocumento: string;
+  cai: string;
+  /** Correlativos (sólo la parte de 8 dígitos). */
+  rangoInicial: number;
+  rangoFinal: number;
+  /** Siguiente correlativo a emitir. */
+  siguiente: number;
+  /** YYYY-MM-DD inclusive. */
+  fechaLimite: string;
+  alertaPorcentaje: number;
+  alertaNumeros: number;
+  alertaDias: number;
+  creadoEn: string;
+}
+
+export interface Cliente {
+  id: string;
+  nombre: string;
+  rtn?: string;
+  direccion?: string;
+  correo?: string;
+  telefono?: string;
+  exoneracion?: Record<string, string>;
+}
+
+export interface LineaBorrador {
+  codigo?: string;
+  descripcion: string;
+  cantidad: number | string;
+  precio: number | string;
+  descuento?: number | string;
+  impuesto: string;
+  cargos?: string[];
+}
+
+export interface ReferenciaDocumento {
+  documentoId?: string;
+  numero: string;
+  fecha?: string;
+  cai?: string;
+  motivo: string;
+}
+
+export interface DocumentoFiscal {
+  id: string;
+  emisorId: string;
+  talonarioId: string;
+  tipoDocumento: string;
+  numero: string;
+  correlativo: number;
+  cai: string;
+  rangoAutorizadoInicial: string;
+  rangoAutorizadoFinal: string;
+  fechaLimiteEmision: string;
+  /** ISO, hora local de Honduras. */
+  fechaEmision: string;
+  reglasVersion: string;
+  emisor: Omit<Emisor, "productos" | "establecimientos" | "creadoEn" | "id">;
+  establecimiento: { codigo: string; nombre: string; direccion: string };
+  puntoEmision: string;
+  cliente: { nombre: string; rtn?: string; identidad?: string; direccion?: string; correo?: string; clienteId?: string };
+  consumidorFinal: boolean;
+  lineas: LineaBorrador[];
+  exoneracion?: Record<string, string>;
+  referencia?: ReferenciaDocumento;
+  camposGiro: Record<string, string>;
+  condicionPago: "Contado" | "Crédito";
+  observaciones?: string;
+  totales: TotalesDocumento;
+  totalEnLetras: string;
+  estado: "emitido" | "anulado";
+}

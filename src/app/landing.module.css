@@ -1,0 +1,149 @@
+.pagina {
+  background: #fff;
+}
+.nav {
+  border-bottom: 1px solid var(--borde);
+  background: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.navInt {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 58px;
+}
+.logo {
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--azul-osc);
+}
+.marca {
+  background: var(--turquesa);
+  color: #fff;
+  border-radius: 7px;
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+}
+.links {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+}
+.links a {
+  color: var(--suave);
+  text-decoration: none;
+  font-weight: 500;
+}
+.hero {
+  background: linear-gradient(160deg, #083a66 0%, #0b4f8a 55%, #0e9f8e 130%);
+  color: #fff;
+  padding: 72px 0 64px;
+}
+.pastilla {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  max-width: 780px;
+  letter-spacing: -0.02em;
+}
+.sub {
+  font-size: 18px;
+  max-width: 680px;
+  color: #d9e7f5;
+  margin: 0 0 26px;
+}
+.ctaGrande {
+  padding: 13px 22px;
+  font-size: 16px;
+}
+.notaHero {
+  font-size: 13px;
+  color: #bcd3ea;
+  margin-top: 14px;
+}
+.seccion {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+.h2 {
+  font-size: clamp(24px, 3.4vw, 32px);
+  letter-spacing: -0.01em;
+  margin-bottom: 18px;
+  color: var(--azul-osc);
+}
+.problema {
+  border-left: 4px solid var(--rojo);
+}
+.icono {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+.banda {
+  background: var(--fondo);
+}
+.lista {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 8px;
+}
+.ejemplo {
+  display: inline-block;
+  background: var(--ambar-claro);
+  color: #7a5214;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.precio {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--azul-osc);
+}
+.precio span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--suave);
+}
+.destacado {
+  border: 2px solid var(--azul);
+}
+.final {
+  text-align: center;
+}
+.pie {
+  border-top: 1px solid var(--borde);
+  padding: 22px 0;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+@media (max-width: 640px) {
+  .links {
+    display: none;
+  }
+  .navInt {
+    justify-content: space-between;
+  }
+  .hero {
+    padding: 44px 0 40px;
+  }
+  .ctaGrande {
+    width: 100%;
+  }
+}

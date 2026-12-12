@@ -1,0 +1,98 @@
+.app {
+  min-height: 100vh;
+}
+.barra {
+  background: var(--azul-osc);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.barraInterior {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 58px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.logo {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logoMarca {
+  background: var(--turquesa);
+  border-radius: 7px;
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+}
+.nav {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav a {
+  color: #d5e4f3;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.nav a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.navActivo {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff !important;
+}
+.acciones {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.selector {
+  width: auto;
+  max-width: 220px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.franja {
+  background: var(--ambar-claro);
+  color: #7a5214;
+  font-size: 13px;
+  text-align: center;
+  padding: 6px 16px;
+  border-bottom: 1px solid #f2dca8;
+}
+.main {
+  padding-top: 22px;
+  padding-bottom: 60px;
+}
+
+@media (max-width: 760px) {
+  .barraInterior {
+    gap: 8px;
+  }
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .acciones {
+    margin-left: auto;
+  }
+  .selector {
+    max-width: 150px;
+  }
+}
