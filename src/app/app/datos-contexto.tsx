@@ -3,6 +3,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Cliente, DocumentoFiscal, Emisor, Talonario } from "@/dominio/tipos";
 import { obtenerRepositorio, type Repositorio } from "@/datos/repositorio";
+import type { CatalogoDescuentos } from "@/descuentos/tipos";
+import { catalogoActivo } from "@/descuentos/catalogo";
+import { CATALOGO_SEMILLA } from "@/descuentos/semilla/hn-2026-12";
 
 interface Datos {
   listo: boolean;
@@ -11,6 +14,7 @@ interface Datos {
   talonarios: Talonario[];
   clientes: Cliente[];
   documentos: DocumentoFiscal[];
+  catalogo: CatalogoDescuentos;
   recargar: () => Promise<void>;
   emisorActivo: string;
   setEmisorActivo: (id: string) => void;
@@ -27,14 +31,17 @@ export function ProveedorDatos({ children }: { children: React.ReactNode }) {
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [documentos, setDocumentos] = useState<DocumentoFiscal[]>([]);
   const [emisorActivo, setActivo] = useState("todos");
+  const [catalogo, setCatalogo] = useState<CatalogoDescuentos>(CATALOGO_SEMILLA);
 
   const recargar = useCallback(async () => {
-    const [e, t, c, d] = await Promise.all([
+    const [e, t, c, d, cat] = await Promise.all([
       repo.emisores.listar(),
       repo.talonarios.listar(),
       repo.clientes.listar(),
       repo.documentos.listar(),
+      catalogoActivo(repo),
     ]);
+    setCatalogo(cat);
     setEmisores(e);
     setTalonarios(t);
     setClientes(c);
@@ -65,7 +72,7 @@ export function ProveedorDatos({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ listo, repo, emisores, talonarios, clientes, documentos, recargar, emisorActivo: activoValido, setEmisorActivo }}
+      value={{ listo, repo, emisores, talonarios, clientes, documentos, catalogo, recargar, emisorActivo: activoValido, setEmisorActivo }}
     >
       {children}
     </Ctx.Provider>

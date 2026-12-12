@@ -4,6 +4,13 @@ import { prepararEmision, type BorradorDocumento } from "@/fiscal/emision";
 import { PLANTILLAS } from "@/plantillas/giros";
 import { sumarDias } from "@/dominio/fechas";
 import type { Repositorio } from "./repositorio";
+import { CATALOGO_SEMILLA, TIPOS_SEMILLA } from "@/descuentos/semilla/hn-2026-12";
+
+const dl = (codigo: string, nombre: string, tipoDocumento: string, numeroDocumento: string) => ({
+  catalogoId: CATALOGO_SEMILLA.id,
+  tipo: TIPOS_SEMILLA.find((t) => t.codigo === codigo)!,
+  beneficiario: { nombre, tipoDocumento, numeroDocumento },
+});
 
 /** Datos de ejemplo: un hotel y un restaurante ficticios. RTN y CAI son inventados. */
 export function datosDemo(ahora: string) {
@@ -179,8 +186,9 @@ export function datosDemo(ahora: string) {
       b: {
         consumidorFinal: true,
         cliente: { nombre: "" },
-        lineas: [L(hp[2], 1), L(hp[3], 2), L(hp[5], 2)],
+        lineas: [L(hp[2], 1), L(hp[3], 2), { ...L(hp[5], 2), aplicaDescuentoLegal: false }],
         camposGiro: { huesped: "Ana Rivera", habitacion: "301", fechaEntrada: sumarDias(dia(3), -1), fechaSalida: dia(3).slice(0, 10) },
+        descuentoLegal: dl("DIS-HOTEL", "Ana Rivera", "Carné SEDESOL", "DIS-0801-2025-00456"),
       },
     },
     {
@@ -222,7 +230,13 @@ export function datosDemo(ahora: string) {
       emisor: restaurante,
       talonarioId: "demo-t-resto-01",
       fecha: dia(4),
-      b: { consumidorFinal: true, cliente: { nombre: "" }, lineas: [L(rp[0], 5), L(rp[4], 3)], camposGiro: { mesa: "Para llevar" } },
+      b: {
+        consumidorFinal: true,
+        cliente: { nombre: "" },
+        lineas: [L(rp[0], 5), L(rp[4], 3)],
+        camposGiro: { mesa: "Para llevar" },
+        descuentoLegal: dl("TE-RESTAURANTE", "Rosa Amelia Díaz", "DNI", "0801-1958-01234"),
+      },
     },
     {
       emisor: restaurante,
@@ -278,4 +292,5 @@ export async function cargarDemo(repo: Repositorio, ahora: string) {
   for (const t of d.talonarios) await repo.talonarios.guardar(t);
   for (const c of d.clientes) await repo.clientes.guardar(c);
   for (const doc of d.documentos) await repo.documentos.guardar(doc);
+  await repo.catalogosDescuento.guardar(CATALOGO_SEMILLA);
 }

@@ -69,6 +69,8 @@ export interface TipoDocumentoRegla {
   impuestosPermitidos?: string[];
   camposObligatorios: CampoRegla[];
   leyendas: string[];
+  /** Numeración propia distinta del formato general (p. ej. el ticket: 09 + correlativo, mínimo 10 dígitos). */
+  numeracionPropia?: { descripcion: string; patron: RegExp; ejemplo: string };
   /** Imprime espacio para nombre, identidad y firma de quien recibe (NC, art. 26). */
   espacioFirmaRecibe?: boolean;
   /** Si se marca como dato no confirmado en la investigación. */
@@ -88,6 +90,8 @@ export interface ReglasFiscales {
   nombre: string;
   /** Fecha (YYYY-MM-DD) desde la que aplica. */
   vigenteDesde: string;
+  /** Si la fecha de vigencia aún no está definida por la autoridad, por qué. */
+  vigenciaPendiente?: string;
   /** Fecha (YYYY-MM-DD) hasta la que aplica (inclusive). Opcional. */
   vigenteHasta?: string;
   baseLegal: string[];

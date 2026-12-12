@@ -99,7 +99,12 @@ export const TIPOS_DOCUMENTO_HN: TipoDocumentoRegla[] = [
     signoVentas: 1,
     camposObligatorios: [],
     leyendas: [],
-    nota: "VERIFICAR: el art. 17 del Reglamento dice 09 en la numeración y 03 en el último párrafo. Código configurable; numeración de 10 dígitos sin establecimiento ni punto de emisión.",
+    numeracionPropia: {
+      descripcion: "Autogenerada por la máquina registradora: 09 + correlativo de 8 dígitos (mínimo 10 dígitos), sin establecimiento ni punto de emisión",
+      patron: /^09\d{8,}$/,
+      ejemplo: "0900000001",
+    },
+    nota: "Código 09 según el Acuerdo 609-2017 (reforma del art. 17 num. 4). El \"03\" del texto consolidado es un resto del texto original. El prototipo no emite tickets.",
   },
 ];
 
@@ -200,11 +205,21 @@ export const HN_2026_V1: ReglasFiscales = {
   tiposDocumento: TIPOS_DOCUMENTO_HN,
   exoneracion: {
     campos: [
-      { clave: "ordenCompraExenta", etiqueta: "N° de Orden de Compra Exenta", obligatorio: false },
-      { clave: "constanciaExonerado", etiqueta: "N° de Constancia del Registro de Exonerados", obligatorio: false },
-      { clave: "registroSag", etiqueta: "N° de Registro de la SAG", obligatorio: false, ayuda: "Sector agroindustrial" },
+      {
+        clave: "ordenCompraExenta",
+        etiqueta: "Orden de Compra Exenta (OCE)",
+        obligatorio: false,
+        ayuda: "La emite SEFIN/DGEFFA; el comprador la crea en PAMEH y la entrega al proveedor (Acuerdo 143-2025)",
+      },
+      {
+        clave: "constanciaExonerado",
+        etiqueta: "Constancia del Registro de Exonerados",
+        obligatorio: false,
+        ayuda: "Renovación anual (Acuerdo 017-2017); personas jurídicas",
+      },
+      { clave: "registroSag", etiqueta: "Registro de la SAG", obligatorio: false, ayuda: "Sector agroindustrial; personas naturales (Acuerdo 222-2020)" },
     ],
-    minimoCampos: 1, // art. 11 num. 4: uno u otro "según corresponda"
+    minimoCampos: 1, // art. 11 num. 4: uno u otro "según corresponda". El número es campo libre (formato de la OCE no publicado).
     requiereRtnCliente: true,
   },
   consumidorFinal: { nombre: "CONSUMIDOR FINAL", umbralIdentificacion: 1_000_000 }, // L 10,000.00, art. 11

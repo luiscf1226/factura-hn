@@ -11,7 +11,7 @@
 .barraInterior {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   min-height: 58px;
   flex-wrap: wrap;
   padding-top: 8px;
@@ -44,7 +44,7 @@
 .nav a {
   color: #d5e4f3;
   text-decoration: none;
-  padding: 6px 10px;
+  padding: 6px 8px;
   border-radius: 6px;
   white-space: nowrap;
   font-weight: 500;
@@ -64,7 +64,7 @@
 }
 .selector {
   width: auto;
-  max-width: 220px;
+  max-width: 170px;
   padding: 5px 8px;
   font-size: 13px;
 }

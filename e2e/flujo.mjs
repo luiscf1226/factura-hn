@@ -47,6 +47,19 @@ async function flujo(viewport, sufijo) {
   if (!/CONSUMIDOR FINAL/.test(t1) || !/000-000-01|000-001-01/.test(t1)) throw new Error("Factura CF sin datos esperados");
   ok(`[${sufijo}] factura consumidor final emitida`);
 
+  // 1b) Factura con descuento de ley (tercera edad)
+  await p.goto(base + "/app/documentos/nuevo?tipo=01");
+  await p.locator("select[name=emisor]").selectOption("demo-resto");
+  await p.locator("select[name=producto-0]").selectOption("resto-p3");
+  await p.locator("select[name=descuentoLegal]").selectOption("TE-RESTAURANTE");
+  await p.locator("input[name=beneficiarioNombre]").fill("Juana Pérez");
+  await p.locator("input[name=beneficiarioNumero]").fill("0801-1955-00077");
+  await p.getByTestId("emitir").click();
+  await p.waitForURL("**/documentos/ver**");
+  const t1b = await p.getByTestId("documento").innerText();
+  if (!/de ley: Tercera edad/.test(t1b)) throw new Error("Factura sin descuento de ley impreso");
+  ok(`[${sufijo}] factura con descuento de ley emitida`);
+
   // 2) Factura con RTN y exoneración
   await p.goto(base + "/app/documentos/nuevo?tipo=01");
   await p.locator("select[name=emisor]").selectOption("demo-hotel");
@@ -55,7 +68,8 @@ async function flujo(viewport, sufijo) {
   await p.locator("select[name=producto-0]").selectOption("hotel-p7");
   await p.locator("select[name=impuesto-0]").selectOption("EXONERADO");
   await p.getByTestId("exoneracion").waitFor();
-  await p.locator("input[name=exo-ordenCompraExenta]").fill("OCE-0801-2026-009876");
+  await p.locator("select[name=exoTipo]").selectOption("ordenCompraExenta");
+  await p.locator("input[name=exoNumero]").fill("OCE-0801-2026-009876");
   await p.getByTestId("emitir").click();
   await p.waitForURL("**/documentos/ver**");
   const t2 = await p.getByTestId("documento").innerText();

@@ -152,6 +152,11 @@
   text-align: right;
   white-space: nowrap;
 }
+.detalle td {
+  font-size: 11px;
+  color: #444;
+  padding-left: 14px;
+}
 .total td {
   font-weight: 800;
   font-size: 14px;

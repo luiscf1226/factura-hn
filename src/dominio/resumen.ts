@@ -12,11 +12,15 @@ export interface ResumenMes {
   bases: Record<string, number>;
   impuestos: Record<string, number>;
   cargos: Record<string, number>;
+  /** Descuentos de ley concedidos en el mes. */
+  descuentosLegales: number;
+  /** Parte deducible de la renta bruta (50 % adulto mayor, 100 % discapacidad, según configuración). */
+  deducibleRenta: number;
 }
 
 /** Resume los documentos de un mes. Las notas de crédito restan (signoVentas de las reglas). */
 export function resumenMes(documentos: DocumentoFiscal[], mes: string): ResumenMes {
-  const r: ResumenMes = { mes, documentos: 0, porTipo: {}, ventasNetas: 0, totalFacturado: 0, bases: {}, impuestos: {}, cargos: {} };
+  const r: ResumenMes = { mes, documentos: 0, porTipo: {}, ventasNetas: 0, totalFacturado: 0, bases: {}, impuestos: {}, cargos: {}, descuentosLegales: 0, deducibleRenta: 0 };
   for (const d of documentos) {
     if (!d.fechaEmision.startsWith(mes) || d.estado !== "emitido") continue;
     const reglas = reglasPorVersion(d.reglasVersion);
@@ -31,6 +35,10 @@ export function resumenMes(documentos: DocumentoFiscal[], mes: string): ResumenM
     }
     for (const [k, v] of Object.entries(d.totales.impuestos)) r.impuestos[k] = (r.impuestos[k] ?? 0) + signo * v;
     for (const [k, v] of Object.entries(d.totales.cargos)) r.cargos[k] = (r.cargos[k] ?? 0) + signo * v;
+    if (d.descuentoLegal) {
+      r.descuentosLegales += d.descuentoLegal.monto;
+      r.deducibleRenta += d.descuentoLegal.deducibleRenta;
+    }
   }
   return r;
 }
