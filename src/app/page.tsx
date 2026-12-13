@@ -121,7 +121,7 @@ export default function Landing() {
           <div style={{ display: "grid", gap: 12, alignSelf: "start" }}>
           <div className="aviso aviso-info">
             <strong>¿Por qué importa?</strong> Facturar sin los requisitos tiene multas de <strong>L 1,491.72 a L 149,172</strong> según los
-            ingresos del negocio, y la reincidencia puede llevar al cierre del establecimiento (Código Tributario, arts. 160 y 161; montos calculados
+            ingresos del negocio (con ingresos de más de L 100 millones la multa sube aún más), y la reincidencia puede llevar al cierre del establecimiento (Código Tributario, arts. 160 y 161; montos calculados
             con el salario mínimo promedio 2026 de L 14,917.20).
             <div className="chico" style={{ marginTop: 6 }}>Dato de referencia, no es asesoría legal. Confirme su caso con su contador.</div>
           </div>

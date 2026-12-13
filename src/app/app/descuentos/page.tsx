@@ -290,7 +290,7 @@ export default function Descuentos() {
 
       <div className="aviso aviso-ambar mb chico">
         Los porcentajes los fija la ley (Decretos 199-2006, 59-2023, 45-2025 y 160-2005) y los difunde SEDESOL. El sistema no los calcula por su cuenta: aplica
-        esta configuración. Los valores iniciales salen de la investigación de dic-2026 y están marcados <strong>Verificar</strong>. No se encontró fuente de que
+        esta configuración. Los valores iniciales se cotejaron con La Gaceta el 13-dic-2026 y están marcados <strong>Verificado</strong> (con su artículo). No se encontró fuente de que
         SEDESOL reembolse descuentos: el comercio los absorbe y deduce de la renta el 50 % (adulto mayor) o el 100 % (discapacidad).
       </div>
 

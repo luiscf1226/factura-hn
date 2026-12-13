@@ -2,7 +2,7 @@
 
 Los porcentajes de estos descuentos **los fija la ley** y los difunde SEDESOL (Secretaría de Desarrollo Social). FacturaHN **no tiene porcentajes en el código**: aplica un **catálogo configurable y versionado**, que se carga a mano o desde una fuente externa.
 
-> ⚠️ Los valores iniciales vienen de `docs/investigacion-sar-dic2026.md` (secciones 11 y 12). Todos están marcados **`verificar`**. Hay que cotejarlos con La Gaceta y con SEDESOL antes de vender.
+> ✅ Los valores iniciales se cotejaron el 13-dic-2026 con el texto oficial (Decretos 199-2006, 59-2023, 45-2025 y 160-2005) y quedan **`verificado`**, versión `semilla-2026-12-13`. Se corrigió **TE-SALUD de 25 % a 20 %** (Decreto 199-2006 art. 30 num. 5). Detalle y fuentes en la tabla de `docs/pendientes-para-vender.md`, sección 3. Si en el navegador quedó guardada la semilla anterior (`semilla-2026-12`), el sistema activa la nueva sola; las versiones manuales o importadas se respetan.
 
 ## Dónde está
 
@@ -83,12 +83,15 @@ class FuenteSedesol implements FuenteDescuentos {
 
 No hace falta tocar la UI ni el cálculo.
 
-## Valores iniciales (para verificar)
+## Valores iniciales (verificados el 13-dic-2026)
 
 | Beneficiario | Restaurante | Hotel | Pasajes | Espectáculos | Salud | Medicinas | Profesionales | Servicios públicos |
 |---|---|---|---|---|---|---|---|---|
-| Tercera edad (Decreto 199-2006 / 59-2023 / 45-2025) | 25 % | 30 % L-V, 20 % S-D | 25 % | 50 % | 25 % | 25 % (receta) | 25 % | 25 % |
-| Cuarta edad (Decreto 59-2023) | 35 % | 35 % L-V, 25 % S-D | 35 % | 60 % | 30 % | 40 % | 30 % | 35 % |
+| Tercera edad (Decreto 199-2006 / 59-2023 / 45-2025) | 25 % | 30 % L-V, 20 % S-D | 25 % | 50 % | 20 % | 25 % (receta) | 25 % | 25 % (cable 30 %) |
+| Cuarta edad (Decreto 59-2023) | 35 % | 35 % L-V, 25 % S-D | 35 % | 60 % | 30 % | 40 % | 30 % | 35 % (cable 40 %) |
 | Discapacidad (Decreto 160-2005 art. 53) | 20 % | 20 % | 25 % urbano / 30 % aéreo | 50 % | 20 % | 20 % (receta) | — | — |
 
-Pendientes: cotejar los porcentajes de la cuarta edad con el PDF de La Gaceta, los numerales 6 a 9 del art. 53 de la ley de discapacidad y el dictamen de julio 2026 sobre adulto mayor (ver `docs/pendientes-para-vender.md`).
+Notas:
+- Discapacidad, salud (art. 53): consultas generales 20 %, especialistas 25 %, cirugías 20 %, hospitales y clínicas 20 % (num. 8), odontología/laboratorio/rayos X/prótesis 25 %. La semilla trae solo hospitales y clínicas; los demás se agregan desde la pantalla de Descuentos. Transporte interurbano: 25 % (num. 2).
+- Cuarta edad, restaurante: el texto del 59-2023 no limita a restaurantes de 1.ª y 2.ª categoría del IHT, a diferencia de la tercera edad.
+- Sin fuente oficial: el dictamen de julio 2026 sobre adulto mayor (solo en prensa, no se halló en La Gaceta) y la fecha exacta de vigencia del Decreto 160-2005 (ver `docs/pendientes-para-vender.md`).

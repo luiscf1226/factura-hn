@@ -4,7 +4,8 @@ import type { ReglasFiscales, TipoDocumentoRegla } from "../tipos";
  * Reglas fiscales de Honduras para documentos impresos por imprenta o por
  * autoimpresor/sistema computarizado (Régimen de Facturación del SAR).
  * Fuentes: docs/investigacion-sar-dic2026.md y docs/requisitos-sar.md
- * (cada valor dudoso lleva "VERIFICAR" en su nota).
+ * Cada valor se cotejó con la norma oficial (ver docs/pendientes-para-vender.md,
+ * sección 3). Lo que la norma no dice se marca "SIN FUENTE OFICIAL" con el porqué.
  */
 
 const CLIENTE = { ruta: "cliente.nombre", etiqueta: "Nombre o razón social del cliente" };
@@ -40,7 +41,7 @@ export const TIPOS_DOCUMENTO_HN: TipoDocumentoRegla[] = [
     signoVentas: 1,
     camposObligatorios: [CLIENTE],
     leyendas: [],
-    nota: "El Acuerdo 739-2026 dispone que el recibo por honorarios se emita en la Oficina Virtual del SAR. VERIFICAR antes de emitirlo desde un sistema propio.",
+    nota: "Acuerdo 739-2026, art. 53-A y art. 47: el recibo por honorarios se emite obligatoriamente por la Oficina Virtual del SAR desde que el acuerdo entra en vigor (30 días después del 7-dic-2026). Aquí solo sirve para el demo.",
   },
   {
     codigo: "06",
@@ -119,10 +120,11 @@ export const HN_2026_V1: ReglasFiscales = {
     "Ley del Impuesto sobre Ventas, Decreto-Ley 24 (texto consolidado hasta Decreto 59-2022), arts. 3, 6, 9 y 15",
     "Acuerdo 017-2017, Reglamento del Registro de Exonerados",
     "Decreto 131-98, art. 43: tasa por servicios turísticos 4 % sobre alojamiento",
-    "Código Tributario, arts. 58 y 144: conservación de documentos",
+    "Código Tributario, art. 63 num. 3 (y arts. 58 y 144): conservación de documentos 5 años si está inscrito en el RTN, 7 años en los demás casos",
   ],
   moneda: { codigo: "HNL", simbolo: "L", singular: "LEMPIRA", plural: "LEMPIRAS", decimales: 2 },
-  // Ley ISV art. 9: menos de 0.005 baja, 0.005 o más sube. Por línea: VERIFICAR (la ley no dice si por línea o por total).
+  // Ley ISV art. 9: menos de 0.005 baja, 0.005 o más sube (confirmado).
+  // Nivel "linea": SIN FUENTE OFICIAL. Ni la Ley ISV ni el Reglamento de Facturación dicen si se redondea por línea o por total; es decisión de diseño.
   redondeo: { decimales: 2, modo: "mitad-arriba", nivel: "linea" },
   rtn: {
     longitud: 14,
@@ -134,8 +136,8 @@ export const HN_2026_V1: ReglasFiscales = {
     patron: /^[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{2}$/,
     ejemplo: "35BD6A-0195F4-B34BAA-8B7D13-37791A-2D",
     descripcion:
-      "Clave de Autorización de Impresión: serie alfanumérica que genera el SAR. Formato habitual 6-6-6-6-6-2 (la norma no lo fija: VERIFICAR)",
-    vigenciaMaximaDias: 365, // art. 62: máximo 1 año
+      "Clave de Autorización de Impresión: serie alfanumérica que genera el SAR. Formato habitual 6-6-6-6-6-2, como el ejemplo de la guía oficial del SAR (SIN FUENTE OFICIAL que lo fije: el Reglamento art. 4 num. 7 no define la estructura, por eso solo se advierte)",
+    vigenciaMaximaMeses: 12, // art. 62: máximo 1 año (fecha a fecha, como la guía SAR "12 Meses")
   },
   numeracion: {
     separador: "-",
@@ -165,7 +167,7 @@ export const HN_2026_V1: ReglasFiscales = {
       etiquetaBase: "Importe gravado 18 %",
       etiquetaImpuesto: "ISV 18 %",
       descripcion:
-        "Cerveza, aguardiente, licores y otras bebidas alcohólicas; cigarrillos; boletos aéreos en clase superior a la económica (boletos: VERIFICAR con el SAR).",
+        "Cerveza, aguardiente, licores y otras bebidas alcohólicas; cigarrillos; boletos aéreos en clase ejecutiva, primera o similar, más allá de la económica (Ley ISV art. 6). Ojo: el cuadro 'Generalidades ISV' del SAR (jun-2026) dice 18 % en boletos sin distinguir clase; prevalece la ley.",
     },
     {
       codigo: "EXENTO",
@@ -199,7 +201,7 @@ export const HN_2026_V1: ReglasFiscales = {
       tasaBp: 400,
       giros: ["hotel"],
       descripcion:
-        "4 % sobre el alojamiento diario en hoteles (Decreto 131-98, art. 43); el hotel la retiene y la entera al SAR. Se muestra aparte y fuera de la base del ISV (presentación: VERIFICAR).",
+        "4 % sobre el alojamiento diario en hoteles (Decreto 131-98, art. 43; guía SAR formulario 259); el hotel la retiene y la entera al SAR. Exceptuados: pensiones, hospedajes y hoteles de uso popular calificados por el IHT. Mostrarla aparte y fuera de la base del ISV es decisión de diseño: SIN FUENTE OFICIAL sobre su presentación en la factura.",
     },
   ],
   tiposDocumento: TIPOS_DOCUMENTO_HN,
@@ -222,13 +224,13 @@ export const HN_2026_V1: ReglasFiscales = {
     minimoCampos: 1, // art. 11 num. 4: uno u otro "según corresponda". El número es campo libre (formato de la OCE no publicado).
     requiereRtnCliente: true,
   },
-  consumidorFinal: { nombre: "CONSUMIDOR FINAL", umbralIdentificacion: 1_000_000 }, // L 10,000.00, art. 11
+  consumidorFinal: { nombre: "CONSUMIDOR FINAL", umbralIdentificacion: 1_000_000 }, // L 10,000.00, Reglamento art. 11: "excediera" (mayor estricto)
   leyendasGenerales: [],
   leyendasOpcionales: [
     {
       texto: "LA FACTURA ES BENEFICIO DE TODOS, EXÍJALA",
       imprimirPorDefecto: true,
-      nota: "Práctica común; no aparece en el texto normativo revisado.",
+      nota: "SIN FUENTE OFICIAL: no aparece en el Reglamento de Facturación ni en el Acuerdo 739-2026. Es práctica comercial y queda como opcional.",
     },
   ],
   leyendaCopias: "ORIGINAL: CLIENTE / COPIA: OBLIGADO TRIBUTARIO EMISOR",

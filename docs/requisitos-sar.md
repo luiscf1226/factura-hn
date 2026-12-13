@@ -14,9 +14,9 @@
 > - **Exoneración**: se consigna el número de la **OCE** (la emite SEFIN/DGEFFA; el comprador la crea en PAMEH, Acuerdo 143-2025), de la **constancia del Registro de Exonerados** o del **registro SAG**, según corresponda. El número va en un campo libre; el formato y la vigencia de la OCE no están publicados. ✅ / ❓ formato
 > - **CAI**: vigencia máxima de 1 año (art. 62); el nuevo se solicita en los 2 meses previos a la fecha límite (art. 59). Pasada la fecha límite no se puede emitir. ✅
 > - **Alícuota cero** (exportaciones) se discrimina aparte. ✅
-> - **Multas** por no cumplir los requisitos: de L 1,491.72 a L 149,172 según ingresos (Código Tributario art. 160, calculado con el salario mínimo promedio 2026 de L 14,917.20); la reincidencia puede llevar al cierre (art. 161). ✅ base / cálculo propio
+> - **Multas** por no cumplir los requisitos: de L 1,491.72 a L 149,172 según ingresos de hasta L 100 millones; arriba de eso sube (Código Tributario art. 160, calculado con el salario mínimo promedio 2026 de L 14,917.20); la reincidencia puede llevar al cierre (art. 161). ✅ base / cálculo propio
 > - **Conservación**: 5 años (Código Tributario arts. 58 y 144). ✅
-> - **Descuentos de ley** (adulto mayor, discapacidad): ver [`descuentos.md`](./descuentos.md); valores marcados "verificar".
+> - **Descuentos de ley** (adulto mayor, discapacidad): ver [`descuentos.md`](./descuentos.md); valores verificados contra La Gaceta el 13-dic-2026 (TE-SALUD corregido a 20 %).
 
 ---
 

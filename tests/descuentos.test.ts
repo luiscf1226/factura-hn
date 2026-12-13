@@ -14,9 +14,10 @@ const tipo = (codigo: string) => TIPOS_SEMILLA.find((t) => t.codigo === codigo)!
 const linea = (precio: number, impuesto = "ISV15", extra = {}) => ({ descripcion: "x", cantidad: 1, precio, impuesto, ...extra });
 
 describe("semilla de descuentos", () => {
-  it("es válida, está marcada para verificar y trae la deducción de renta", () => {
+  it("es válida, está verificada contra La Gaceta y trae la deducción de renta", () => {
     expect(validarCatalogo(TIPOS_SEMILLA)).toEqual([]);
-    expect(TIPOS_SEMILLA.every((t) => t.estado === "verificar")).toBe(true);
+    expect(TIPOS_SEMILLA.every((t) => t.estado === "verificado")).toBe(true);
+    expect(tipo("TE-SALUD").calculo).toEqual({ tipo: "porcentaje", porcentajeBp: 2000 });
     expect(tipo("TE-RESTAURANTE").deducibleRentaBp).toBe(5000);
     expect(tipo("DIS-HOTEL").deducibleRentaBp).toBe(10000);
     expect(tipo("DIS-HOTEL").documentosRespaldo).toContain("Carné SEDESOL");
@@ -126,7 +127,8 @@ describe("fuentes intercambiables y catálogo versionado", () => {
     expect(tipos).toHaveLength(TIPOS_SEMILLA.length);
     const hotel = tipos.find((t) => t.codigo === "TE-ALOJAMIENTO")!;
     expect(porcentajeEnFecha(hotel, "2026-12-12")).toBe(2000);
-    expect(tipos.find((t) => t.codigo === "CE-RESTAURANTE")!.nota).toMatch(/La Gaceta/);
+    expect(tipos.find((t) => t.codigo === "DIS-SALUD")!.nota).toMatch(/especialistas 25 %, cirugías/);
+    expect(tipos.find((t) => t.codigo === "CE-RESTAURANTE")!.baseLegal).toMatch(/La Gaceta 36,460/);
   });
 
   it("CSV con punto y coma y tope", async () => {
@@ -145,7 +147,7 @@ describe("fuentes intercambiables y catálogo versionado", () => {
 
   it("cada carga crea una versión nueva y activa; se puede volver a una anterior", async () => {
     const repo = new RepositorioLocal(new AlmacenMemoria());
-    expect((await catalogoActivo(repo)).id).toBe("semilla-2026-12");
+    expect((await catalogoActivo(repo)).id).toBe("semilla-2026-12-13");
     const modificado = TIPOS_SEMILLA.map((t) => (t.codigo === "TE-RESTAURANTE" ? { ...t, calculo: { tipo: "porcentaje" as const, porcentajeBp: 3000 } } : t));
     const v1 = await guardarVersion(repo, modificado, { origen: "manual", procedencia: "pantalla", descripcion: "Ajuste", ahora: "2026-12-12T18:30:00" });
     expect((await catalogoActivo(repo)).id).toBe(v1.id);
@@ -155,6 +157,18 @@ describe("fuentes intercambiables y catálogo versionado", () => {
     await activarVersion(repo, v1.id);
     expect((await catalogoActivo(repo)).tipos.find((t) => t.codigo === "TE-RESTAURANTE")!.calculo).toEqual({ tipo: "porcentaje", porcentajeBp: 3000 });
     await expect(guardarVersion(repo, [{ ...TIPOS_SEMILLA[0], nombre: "" }], { origen: "manual", procedencia: "", descripcion: "", ahora: "2026-12-12T19:00:00" })).rejects.toThrow();
+  });
+});
+
+describe("semilla vieja guardada en el navegador", () => {
+  it("una semilla anterior activa cede a la semilla verificada; una versión manual se respeta", async () => {
+    const repo = new RepositorioLocal(new AlmacenMemoria());
+    const vieja = { ...CATALOGO_SEMILLA, id: "semilla-2026-12", creadoEn: "2026-12-12T00:00:00", activo: true };
+    await repo.catalogosDescuento.guardar(vieja);
+    expect((await catalogoActivo(repo)).id).toBe(CATALOGO_SEMILLA.id);
+    expect((await historial(repo)).filter((c) => c.activo).map((c) => c.id)).toEqual([CATALOGO_SEMILLA.id]);
+    const manual = await guardarVersion(repo, TIPOS_SEMILLA, { origen: "manual", procedencia: "pantalla", descripcion: "Mío", ahora: "2026-12-14T08:00:00" });
+    expect((await catalogoActivo(repo)).id).toBe(manual.id);
   });
 });
 

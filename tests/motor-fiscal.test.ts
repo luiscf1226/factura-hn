@@ -5,7 +5,7 @@ import { totalEnLetras } from "@/fiscal/letras";
 import { advertenciaCai, esNumeroValido, formatearNumero, parsearNumero, validarCai, validarRtn } from "@/fiscal/numeracion";
 import { HN_2026_V1 } from "@/fiscal/reglas/hn-2026-v1";
 import { RegistroReglas, registroReglas, reglasVigentes } from "@/fiscal/reglas";
-import { ErrorTalonario, estadoTalonario, siguienteNumero, validarTalonario } from "@/fiscal/talonario";
+import { ErrorTalonario, estadoTalonario, siguienteNumero, sumarMeses, validarTalonario } from "@/fiscal/talonario";
 import { ErrorEmision, prepararEmision, type BorradorDocumento } from "@/fiscal/emision";
 import type { ReglasFiscales } from "@/fiscal/tipos";
 import type { Emisor, Talonario } from "@/dominio/tipos";
@@ -383,6 +383,13 @@ describe("parámetros oficiales dic-2026", () => {
     const base = { ...talonarioBase, fechaAutorizacion: "2026-01-10" };
     expect(validarTalonario({ ...base, fechaLimite: "2027-01-10" }, R)).toEqual([]);
     expect(validarTalonario({ ...base, fechaLimite: "2027-03-01" }, R).join()).toMatch(/1 año/);
+  });
+
+  it("CAI: el año es de calendario (fecha a fecha), también en año bisiesto", () => {
+    const base = { ...talonarioBase, fechaAutorizacion: "2027-03-01" };
+    expect(validarTalonario({ ...base, fechaLimite: "2028-03-01" }, R)).toEqual([]); // 366 días
+    expect(validarTalonario({ ...base, fechaLimite: "2028-03-02" }, R).join()).toMatch(/1 año/);
+    expect(sumarMeses("2028-02-29", 12)).toBe("2029-02-28");
   });
 
   it("alerta de vencimiento por defecto 2 meses antes (art. 59)", () => {

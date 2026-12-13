@@ -117,7 +117,8 @@ export interface ReglasFiscales {
     ejemplo: string;
     descripcion: string;
     /** Vigencia máxima de la autorización en días, contada desde la fecha de autorización. */
-    vigenciaMaximaDias: number;
+    /** Vigencia máxima en meses de calendario (Reglamento art. 62: 1 año). */
+    vigenciaMaximaMeses: number;
   };
   numeracion: {
     separador: string;
