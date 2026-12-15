@@ -17,6 +17,14 @@ export function diasEntre(desde: string, hasta: string): number {
   return Math.round((b - a) / 86_400_000);
 }
 
+/** Suma meses de calendario a una fecha AAAA-MM-DD (si el día no existe, usa el último del mes). */
+export function sumarMeses(fecha: string, meses: number): string {
+  const a = +fecha.slice(0, 4), m = +fecha.slice(5, 7) - 1 + meses, d = +fecha.slice(8, 10);
+  const anio = a + Math.floor(m / 12), mes = ((m % 12) + 12) % 12;
+  const ultimo = new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
+  return `${anio}-${String(mes + 1).padStart(2, "0")}-${String(Math.min(d, ultimo)).padStart(2, "0")}`;
+}
+
 export function validarTalonario(t: Omit<Talonario, "id" | "creadoEn">, reglas: ReglasFiscales): string[] {
   const errores: string[] = [];
   const e = validarCai(t.cai, reglas);
@@ -33,10 +41,10 @@ export function validarTalonario(t: Omit<Talonario, "id" | "creadoEn">, reglas: 
     errores.push("El siguiente correlativo debe estar dentro del rango");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(t.fechaLimite)) errores.push("Fecha límite de emisión inválida");
   else if (t.fechaAutorizacion) {
-    const dias = diasEntre(t.fechaAutorizacion, t.fechaLimite);
-    if (dias < 0) errores.push("La fecha límite no puede ser anterior a la autorización");
-    else if (dias > reglas.cai.vigenciaMaximaDias)
-      errores.push(`La autorización dura como máximo ${reglas.cai.vigenciaMaximaDias} días (1 año): revise la fecha límite`);
+    const meses = reglas.cai.vigenciaMaximaMeses;
+    if (diasEntre(t.fechaAutorizacion, t.fechaLimite) < 0) errores.push("La fecha límite no puede ser anterior a la autorización");
+    else if (t.fechaLimite > sumarMeses(t.fechaAutorizacion, meses))
+      errores.push(`La autorización dura como máximo ${meses === 12 ? "1 año" : `${meses} meses`} de calendario: revise la fecha límite`);
   }
   return errores;
 }

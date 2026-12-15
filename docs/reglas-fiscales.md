@@ -27,7 +27,7 @@ src/fiscal/
 | `tiposDocumento[]` (código, `emitible`, campos obligatorios, referencia, signo en ventas, leyendas) | 01, 04, 06, 07 emitibles; 05, 08, 09 ticket, 10, 11 y 12 en el catálogo |
 | `exoneracion` (campos y mínimo requerido) | OCE, constancia o registro SAG (al menos 1) |
 | `consumidorFinal.umbralIdentificacion` | L 10,000.00 |
-| `cai` (patrón mínimo, patrón habitual, vigencia máxima) | 365 días |
+| `cai` (patrón mínimo, patrón habitual, vigencia máxima) | 12 meses de calendario (art. 62) |
 | `leyendaCopias`, `leyendasGenerales`, `leyendasOpcionales` | "ORIGINAL: CLIENTE / COPIA: OBLIGADO TRIBUTARIO EMISOR" |
 | `redondeo` | mitad arriba, al centavo, por línea |
 | `alertasPorDefecto` | 10 % del rango, 60 días antes |

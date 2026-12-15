@@ -9,15 +9,28 @@ import { CATALOGO_SEMILLA } from "./semilla/hn-2026-12";
  * una versión nueva y la activa; las anteriores quedan en el historial y
  * los documentos guardan la copia del tipo que usaron.
  */
+/**
+ * Una semilla vieja activa (p. ej. "semilla-2026-12", sin verificar) cede su
+ * lugar a la semilla actual; las versiones manuales o importadas se respetan.
+ */
+function usaSemillaActual(todas: CatalogoDescuentos[]): boolean {
+  const activo = todas.find((c) => c.activo);
+  return !activo || (activo.origen === "semilla" && activo.id !== CATALOGO_SEMILLA.id);
+}
+
 export async function catalogoActivo(repo: Repositorio): Promise<CatalogoDescuentos> {
   const todas = await repo.catalogosDescuento.listar();
-  return todas.find((c) => c.activo) ?? CATALOGO_SEMILLA;
+  return usaSemillaActual(todas) ? CATALOGO_SEMILLA : todas.find((c) => c.activo)!;
 }
 
 export async function historial(repo: Repositorio): Promise<CatalogoDescuentos[]> {
   const todas = await repo.catalogosDescuento.listar();
-  const conSemilla = todas.some((c) => c.id === CATALOGO_SEMILLA.id) ? todas : [{ ...CATALOGO_SEMILLA, activo: !todas.some((c) => c.activo) }, ...todas];
-  return conSemilla.sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
+  const semilla = usaSemillaActual(todas);
+  const lista = todas
+    .filter((c) => c.id !== CATALOGO_SEMILLA.id)
+    .map((c) => (semilla ? { ...c, activo: false } : c));
+  const guardada = todas.find((c) => c.id === CATALOGO_SEMILLA.id);
+  return [{ ...(guardada ?? CATALOGO_SEMILLA), activo: semilla || !!guardada?.activo }, ...lista].sort((a, b) => b.creadoEn.localeCompare(a.creadoEn));
 }
 
 export async function guardarVersion(
